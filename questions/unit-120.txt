@@ -1,0 +1,1804 @@
+OpenUSD Associate 마스터 — 단원별 문항 (Unit pool)
+총 120문항
+기준: 2026-12-16 전면 개편: 정의형 0문항, 전부 상황·적용형, 도메인당 조합형 포함. 같은 단원 안에서 보기 문장 재활용 0건(주제별 풀과도 중복 0건), 문항 수·풀 분리·복수선택 14·정답 위치 분포·보기 길이 비율(공백 제외 영·한 1.30 이하) 유지. 종합 100·최종 60은 무변경.
+========================================================================
+
+[1/120] ID: U1-01 | 풀: unit | 도메인: D1 | 주제: 1 Stage·Layer·Prim의 구조 | 태그: 조합·Stage와 메타데이터 | 복수선택
+Q (EN): A shot stage combines layout and lighting layers, and its up axis is declared once for the scene. Which two statements are correct? (Select two.)
+  A. The stage is the composed result of the layers
+  B. Up-axis settings belong to stage metadata
+  C. Layers must flatten before the stage opens
+  D. Every prim stores its own up-axis opinion
+정답: A, B
+해설: Stage는 합성 결과이고 upAxis는 스테이지 메타데이터이다.
+문제 (KO): 샷 스테이지가 레이아웃·라이팅 레이어를 합치고 위쪽 축은 장면 전체로 한 번 선언돼 있다. 옳은 설명을 2개 고르시오.
+  A. 스테이지는 레이어들을 합성한 결과이다
+  B. 위쪽 축 설정은 스테이지 메타데이터에 속한다
+  C. 스테이지를 열려면 레이어를 평탄화해야 한다
+  D. 모든 프림이 자기 위쪽 축 의견을 저장한다
+------------------------------------------------------------------------
+
+[2/120] ID: U1-02 | 풀: unit | 도메인: D1 | 주제: 6 기본값과 Time Sample | 태그: 조합·보간과 기본값 | 복수선택
+Q (EN): A joint has keys at times 10 and 20 and a default value, and time 15 shows a midway pose. Which two statements are correct? (Select two.)
+  A. Interpolation estimates the pose at time 15
+  B. The default value overrides both authored keys
+  C. Time samples apply at their authored time codes
+  D. Time 15 must have its own authored key value
+정답: A, C
+해설: 키 사이 값은 보간으로 추정되고, time sample은 작성된 time code에 적용된다. 기본값이 키를 덮지는 않는다.
+문제 (KO): 관절에 시간 10·20의 키와 기본값이 있고 시간 15에서는 중간 자세가 보인다. 옳은 설명을 2개 고르시오.
+  A. 보간이 시간 15의 자세를 추정해 낸다
+  B. 기본값이 작성된 두 키를 모두 덮어쓴다
+  C. 샘플은 작성된 시간 좌표에 적용된다
+  D. 시간 15에도 자체 키 값이 작성돼 있어야 한다
+------------------------------------------------------------------------
+
+[3/120] ID: U1-03 | 풀: unit | 도메인: D1 | 주제: 2 속성: Attribute와 Relationship | 태그: 조합·Attribute와 Relationship | 복수선택
+Q (EN): A robot prim stores mass as a value and links to its target prim by path. Which two statements are correct? (Select two.)
+  A. Both entries are child prims of the robot
+  B. Mass is an attribute holding a typed value
+  C. The link copies the target prim's data over
+  D. The link is a relationship pointing by path
+정답: B, D
+해설: 질량은 Attribute, 경로 연결은 Relationship이며 둘 다 Property이다.
+문제 (KO): 로봇 프림이 질량을 값으로 저장하고 대상 프림을 경로로 연결한다. 옳은 설명을 2개 고르시오.
+  A. 두 항목 모두 로봇 아래 자식 프림이다
+  B. 질량은 타입 있는 값을 담은 속성이다
+  C. 링크가 대상 데이터를 복사해 온다
+  D. 링크는 경로로 가리키는 관계이다
+------------------------------------------------------------------------
+
+[4/120] ID: U1-04 | 풀: unit | 도메인: D1 | 주제: 4 표현된 데이터 vs 실행되는 동작 | 태그: 조합·교환과 실행 | 복수선택
+Q (EN): A model moves from a DCC tool into a simulator, where physics runs on the imported scene. Which two statements are correct? (Select two.)
+  A. The USD file executes the physics by itself
+  B. The simulator only stores opinions in layers
+  C. Moving scene data between tools is interchange
+  D. The application interprets data and runs physics
+정답: C, D
+해설: 도구 간 데이터 이동은 교환이고, 실행은 데이터를 해석하는 애플리케이션 몫이다.
+문제 (KO): 모델이 DCC 도구에서 시뮬레이터로 넘어가고 그곳에서 가져온 장면에 물리가 실행된다. 옳은 설명을 2개 고르시오.
+  A. USD 파일이 스스로 물리를 실행한다
+  B. 시뮬레이터는 레이어에 의견만 저장한다
+  C. 도구 간 장면 데이터 이동이 바로 교환이다
+  D. 앱이 데이터를 해석해 물리를 실행한다
+------------------------------------------------------------------------
+
+[5/120] ID: U1-05 | 풀: unit | 도메인: D1 | 주제: 1 Stage·Layer·Prim의 구조 | 태그: Opinion 적용 | 단일선택
+Q (EN): Layout moves a prop in its layer while the asset file stays unchanged, yet the stage shows the new position. What did layout add?
+  A. An opinion about the prop in the layout layer
+  B. A copied prop prim inside the asset file itself
+  C. A rendering preset stored in the session layer
+  D. A new stage replacing the composed shot scene
+정답: A
+해설: 레이어에 프림에 대해 적어 둔 내용이 의견이다.
+문제 (KO): 레이아웃이 에셋 파일은 그대로 두고 자기 레이어에서 소품을 옮겼는데 스테이지에 새 위치가 보인다. 레이아웃이 더한 것은?
+  A. 레이아웃 레이어에 소품에 대한 의견을 더했다
+  B. 에셋 파일 안에 소품 프림 복사본을 넣었다
+  C. 세션 레이어에 렌더링 프리셋을 저장했다
+  D. 합성 샷 장면을 교체하는 새 스테이지를 만들었다
+------------------------------------------------------------------------
+
+[6/120] ID: U1-06 | 풀: unit | 도메인: D1 | 주제: 8 장면 그래프와 Kind | 태그: 장면 그래프 적용 | 단일선택
+Q (EN): A tool lists /World, its robot child, and the robot's arm child as one nested structure. What is it displaying?
+  A. A dependency graph of assets and layer files
+  B. A workflow diagram of teams and data flow
+  C. A layer stack ordered by opinion strength
+  D. The scene graph hierarchy of composed prims
+정답: D
+해설: 합성 장면을 이루는 프림 계층이 장면 그래프이다.
+문제 (KO): 도구가 /World와 그 자식 로봇, 로봇의 자식 팔을 하나의 중첩 구조로 나열한다. 무엇을 보여주는가?
+  A. 에셋과 레이어 파일의 의존성 그래프이다
+  B. 팀과 데이터 흐름의 워크플로 다이어그램이다
+  C. 의견 강도순으로 정렬된 레이어 스택이다
+  D. 합성 프림들의 장면 그래프 계층이다
+------------------------------------------------------------------------
+
+[7/120] ID: U1-07 | 풀: unit | 도메인: D1 | 주제: 8 장면 그래프와 Kind | 태그: Component 판단 | 단일선택
+Q (EN): A finished lamp model is referenced as one self-contained unit into many sets. Which kind should tools assign it?
+  A. Assembly, since lamps appear in many sets
+  B. Component, a self-contained referencable model
+  C. Group, since the lamp model contains several parts
+  D. Class, since sets share the lamp's opinions
+정답: B
+해설: 그 자체로 완결되어 참조해 쓰는 모델은 Component이다.
+문제 (KO): 완성된 램프 모델이 완결된 단위 하나로 여러 세트에 참조된다. 도구가 부여해야 하는 kind는?
+  A. 여러 세트에 나오므로 Assembly이다
+  B. 완결된 모델인 Component이다
+  C. 부품이 여러 개이므로 Group이다
+  D. 세트가 의견을 공유하므로 Class이다
+------------------------------------------------------------------------
+
+[8/120] ID: U1-08 | 풀: unit | 도메인: D1 | 주제: 5 스키마(Schema) | 태그: 조합·UsdGeom과 스키마 | 단일선택
+Q (EN): A validator checks mesh and camera prims against their schema domain before publishing. Which domain does it check?
+  A. UsdShade, the material and shader domain
+  B. UsdLux, the lights and lighting domain
+  C. UsdGeom, the mesh and camera domain
+  D. UsdSkel, the skeleton and skinning domain
+정답: C
+해설: 메시·카메라는 UsdGeom 도메인이다.
+문제 (KO): 검증기가 발행 전에 메시·카메라 프림을 스키마 도메인 기준으로 검사한다. 검사하는 도메인은?
+  A. 재질·셰이더 도메인인 UsdShade이다
+  B. 조명·라이팅 도메인인 UsdLux이다
+  C. 메시·카메라 도메인인 UsdGeom이다
+  D. 스켈레톤·스키닝 도메인인 UsdSkel이다
+------------------------------------------------------------------------
+
+[9/120] ID: U1-09 | 풀: unit | 도메인: D1 | 주제: 3 파일 포맷 선택 | 태그: .usdc 선택 | 단일선택
+Q (EN): A huge environment layer must load as fast as possible in production, and nobody hand-edits it. Which format fits?
+  A. Text .usda, chosen for easy diffs in review
+  B. Package .usdz, chosen for client delivery use
+  C. Binary crate .usdc, tuned for fast loading
+  D. Generic .usd, chosen to hide its inner format
+정답: C
+해설: .usdc는 빠른 로딩용 바이너리 crate 포맷이다.
+문제 (KO): 거대한 환경 레이어가 제작에서 최대한 빨리 열려야 하고 손으로 편집하는 사람은 없다. 맞는 포맷은?
+  A. 검토 diff가 쉬워 고르는 텍스트 .usda이다
+  B. 고객 전달용으로 고르는 패키지 .usdz이다
+  C. 빠른 로딩에 맞춘 바이너리 crate .usdc이다
+  D. 내부 포맷을 숨기려고 고르는 범용 .usd이다
+------------------------------------------------------------------------
+
+[10/120] ID: U1-10 | 풀: unit | 도메인: D1 | 주제: 5 스키마(Schema) | 태그: Applied 스키마 적용 | 단일선택
+Q (EN): A Mesh prim needs collection properties added without changing its type. How are they added?
+  A. Rename the prim to match the collection schema
+  B. List the API schema in the prim's apiSchemas
+  C. Move the prim under a collection class prim
+  D. Convert the mesh into a payload arc instead
+정답: B
+해설: Applied(API) schema는 apiSchemas에 적어 프로퍼티를 더한다.
+문제 (KO): Mesh 프림 타입은 바꾸지 않고 컬렉션 프로퍼티를 더해야 한다. 어떻게 더하는가?
+  A. 프림 이름을 컬렉션 스키마에 맞게 바꾼다
+  B. apiSchemas에 API 스키마를 적는다
+  C. 프림을 컬렉션 클래스 프림 아래로 옮긴다
+  D. 메시를 payload 아크로 변환한다
+------------------------------------------------------------------------
+
+[11/120] ID: U1-11 | 풀: unit | 도메인: D1 | 주제: 7 메타데이터 | 태그: 스테이지 메타데이터 적용 | 단일선택
+Q (EN): A scene declares metersPerUnit and upAxis once, and every department layer inherits the setup. Where are they declared?
+  A. On each mesh prim as custom property values
+  B. Stage metadata declared on the root layer
+  C. Inside the material network bound to the scene
+  D. In the file names of department sublayers
+정답: B
+해설: 전체 설정은 루트·세션 레이어의 스테이지 메타데이터이다.
+문제 (KO): 장면이 metersPerUnit과 upAxis를 한 번 선언하고 모든 부서 레이어가 그 설정을 따른다. 어디에 선언되는가?
+  A. 각 메시 프림의 커스텀 프로퍼티 값이다
+  B. 루트·세션 레이어의 전체 메타데이터이다
+  C. 장면에 바인딩된 재질 네트워크 안이다
+  D. 부서 서브레이어의 파일 이름 안이다
+------------------------------------------------------------------------
+
+[12/120] ID: U1-12 | 풀: unit | 도메인: D1 | 주제: 7 메타데이터 | 태그: 문서화 메타데이터 적용 | 단일선택
+Q (EN): A new hire must learn why a control prim exists before editing the asset. Where should that explanation live?
+  A. In a relationship pointing to the parent prim
+  B. In the variant selection authored on the prim
+  C. In documentation metadata written for readers
+  D. In the file name of the asset's root layer
+정답: C
+해설: 요소의 목적을 사람이 읽도록 적는 것이 문서화 메타데이터이다.
+문제 (KO): 신입이 에셋을 편집하기 전에 컨트롤 프림이 왜 있는지 알아야 한다. 설명은 어디에 있어야 하는가?
+  A. 부모 프림을 경로로 가리키는 관계이다
+  B. 프림에 작성된 variant 선택이다
+  C. 사람이 읽는 문서화 메타데이터이다
+  D. 에셋 루트 레이어 파일의 이름이다
+------------------------------------------------------------------------
+
+[13/120] ID: U1-13 | 풀: unit | 도메인: D1 | 주제: 8 장면 그래프와 Kind | 태그: 조합·Kind와 타입 | 단일선택
+Q (EN): Two prims share the Mesh type, but one is a component and the other is pure organization. What distinguishes their roles?
+  A. Their prim paths inside the composed scene graph tree
+  B. The layer each scene prim was first authored in
+  C. Kind metadata classifying model-hierarchy role
+  D. The file format each scene prim was saved into
+정답: C
+해설: Kind는 타입과 별개로 모델 계층 역할을 분류한다.
+문제 (KO): 두 프림 모두 Mesh 타입인데 하나는 component이고 다른 하나는 정리용이다. 역할을 구분하는 것은?
+  A. 장면 그래프 안에서의 프림 경로이다
+  B. 각 프림이 처음 작성된 레이어이다
+  C. 역할을 분류하는 kind 메타데이터이다
+  D. 각 프림이 저장된 파일의 포맷이다
+------------------------------------------------------------------------
+
+[14/120] ID: U1-14 | 풀: unit | 도메인: D1 | 주제: 5 스키마(Schema) | 태그: 스키마 적용 | 단일선택
+Q (EN): A tool rejects a prim missing properties its class requires, before the scene even composes. What is it enforcing?
+  A. The schema's defined properties and rules
+  B. The strength order of competing opinions
+  C. The naming convention for prims and files
+  D. The load rules for heavy payload content
+정답: A
+해설: 스키마는 프림 종류별 프로퍼티와 규칙을 정의한다.
+문제 (KO): 도구가 장면 합성 전부터 자기 종류에 필요한 프로퍼티가 빠진 프림을 거부한다. 무엇을 강제하는가?
+  A. 스키마가 정의한 프로퍼티와 규칙이다
+  B. 의견 경합을 정하는 강도 순서이다
+  C. 프림과 파일 이름을 위한 명명 규칙이다
+  D. 무거운 콘텐츠의 로드 규칙이다
+------------------------------------------------------------------------
+
+[15/120] ID: U1-15 | 풀: unit | 도메인: D1 | 주제: 1 Stage·Layer·Prim의 구조 | 태그: Layer 판단 | 단일선택
+Q (EN): Lighting opinions live in one file, animation opinions in another, and the stage combines them. What is each file?
+  A. A layer storing authored opinions about the scene
+  B. A stage composing opinions from several files
+  C. A prim holding properties and child prims
+  D. A renderer plug-in receiving scene data
+정답: A
+해설: 의견이 담긴 파일·컨테이너가 레이어이다.
+문제 (KO): 라이팅 의견은 파일 하나에, 애니메이션 의견은 다른 파일에 있고 스테이지가 합친다. 각 파일은 무엇인가?
+  A. 장면에 대해 작성된 의견을 저장하는 레이어이다
+  B. 여러 파일의 의견을 합성하는 스테이지이다
+  C. 프로퍼티와 자식 프림을 가진 프림이다
+  D. 장면 데이터를 받는 렌더러 플러그인이다
+------------------------------------------------------------------------
+
+[16/120] ID: U1-16 | 풀: unit | 도메인: D1 | 주제: 3 파일 포맷 선택 | 태그: .usda 선택 | 단일선택
+Q (EN): Reviewers must read a layer as text and diff exactly what changed between revisions. Which format should it use?
+  A. Binary crate .usdc for the fastest loading
+  B. Text .usda, readable and easy to diff
+  C. Package .usdz for bundling scene assets
+  D. Generic .usd with unknown inner encoding
+정답: B
+해설: .usda는 사람이 읽고 diff하기 쉬운 텍스트 포맷이다.
+문제 (KO): 검토자가 레이어를 텍스트로 읽고 개정 사이 무엇이 바뀌었는지 정확히 비교해야 한다. 써야 하는 포맷은?
+  A. 빠른 로딩을 위한 바이너리 .usdc이다
+  B. 읽고 비교하기 쉬운 텍스트 .usda이다
+  C. 장면 에셋을 묶는 패키지 .usdz이다
+  D. 내부 인코딩을 모르는 범용 .usd이다
+------------------------------------------------------------------------
+
+[17/120] ID: U1-17 | 풀: unit | 도메인: D1 | 주제: 4 표현된 데이터 vs 실행되는 동작 | 태그: 애플리케이션 역할 판단 | 단일선택
+Q (EN): The same scene renders in one app and simulates in another, with no change to the USD files. Who does the work?
+  A. The USD files, executing logic when opened
+  B. Each application interpreting the scene data
+  C. The layer stack resolving opinion strength
+  D. The asset resolver locating files on disk
+정답: B
+해설: 실행은 USD 데이터를 해석하는 애플리케이션이 맡는다.
+문제 (KO): USD 파일 변경 없이 같은 장면이 한 앱에서는 렌더링되고 다른 앱에서는 시뮬레이션된다. 일을 하는 주체는?
+  A. 열릴 때 로직을 실행하는 USD 파일이다
+  B. 장면 데이터를 해석하는 각 애플리케이션이다
+  C. 의견 강도를 해결하는 레이어 스택이다
+  D. 파일 위치를 찾아 주는 에셋 리졸버이다
+------------------------------------------------------------------------
+
+[18/120] ID: U1-18 | 풀: unit | 도메인: D1 | 주제: 8 장면 그래프와 Kind | 태그: Assembly 판단 | 단일선택
+Q (EN): A robot is assembled from arm, base, and gripper component models, and tools classify it as a combined model. Which kind fits?
+  A. Component, since the robot is referenced often
+  B. Group, since the robot organizes child prims
+  C. Class, since components share robot opinions
+  D. Assembly, a model assembled from components
+정답: D
+해설: Component 조합 모델은 Assembly이다.
+문제 (KO): 로봇이 팔·베이스·그리퍼 component 모델들로 조립됐고 도구가 조합 모델로 분류한다. 맞는 kind는?
+  A. 자주 참조되므로 Component이다
+  B. 자식 프림을 정리하므로 Group이다
+  C. 의견을 공유하므로 Class이다
+  D. 조합 모델인 Assembly이다
+------------------------------------------------------------------------
+
+[19/120] ID: U1-19 | 풀: unit | 도메인: D1 | 주제: 7 메타데이터 | 태그: 메타데이터 적용 | 단일선택
+Q (EN): An asset prim carries author, version note, and purpose information that is not scene data itself. What kind of information is that?
+  A. Metadata attached to the prim for extra context
+  B. Animated values evaluated at a time code
+  C. Opinions competing in the strength order
+  D. Relationships pointing to other scene prims
+정답: D
+해설: 프림에 붙는 추가 정보가 메타데이터이다.
+문제 (KO): 에셋 프림에 장면 데이터 자체가 아닌 작성자·버전 메모·목적 정보가 붙어 있다. 어떤 정보인가?
+  A. 추가 맥락으로 붙인 메타데이터이다
+  B. 시간 좌표로 평가되는 애니메이션 값이다
+  C. 강도 순서에서 경합하는 의견이다
+  D. 다른 장면 프림을 가리키는 관계이다
+------------------------------------------------------------------------
+
+[20/120] ID: U1-20 | 풀: unit | 도메인: D1 | 주제: 6 기본값과 Time Sample | 태그: 조합·기본값과 샘플 | 단일선택
+Q (EN): An attribute has a default of 5 and samples at times 10 and 20, and the stage is evaluated with no time. What value applies?
+  A. The sample authored at time code 10 applies
+  B. An interpolated value between the samples
+  C. The default value 5, used at default time
+  D. No value, since samples require a time code
+정답: C
+해설: 시간 없이 평가하면 Default time의 기본값이 쓰인다.
+문제 (KO): attribute에 기본값 5와 시간 10·20의 sample이 있고 시간 없이 스테이지를 평가한다. 적용되는 값은?
+  A. 시간 10에 작성된 샘플이 적용된다
+  B. 샘플 사이를 보간한 값이 적용된다
+  C. 기본 시간에 쓰는 기본값 5이다
+  D. 샘플에는 시간 좌표가 필요해 값이 없다
+------------------------------------------------------------------------
+
+[21/120] ID: U1-21 | 풀: unit | 도메인: D1 | 주제: 4 표현된 데이터 vs 실행되는 동작 | 태그: 장면 기술 판단 | 단일선택
+Q (EN): A USD file describes a robot's geometry and joints but contains no physics solver. What does the file provide?
+  A. Executed behavior that simulates the robot
+  B. A renderer that draws the robot to screen
+  C. A plug-in extending the authoring toolset
+  D. Declarative scene description data only
+정답: D
+해설: USD는 장면 데이터를 선언적으로 기술한다.
+문제 (KO): USD 파일이 로봇 지오메트리와 관절을 기술하지만 물리 솔버는 담지 않는다. 파일이 제공하는 것은?
+  A. 로봇을 시뮬레이션하는 실행 동작이다
+  B. 로봇을 화면에 그리는 렌더러이다
+  C. 제작 도구를 확장하는 플러그인이다
+  D. 선언적인 장면 기술 데이터뿐이다
+------------------------------------------------------------------------
+
+[22/120] ID: U1-22 | 풀: unit | 도메인: D1 | 주제: 2 속성: Attribute와 Relationship | 태그: Relationship 적용 | 단일선택
+Q (EN): A material binding must point at a material prim without copying its shader data. Which property kind is used?
+  A. An attribute storing the shader values inline
+  B. A relationship pointing to the material by path
+  C. Custom data holding the material's file name
+  D. A variant selection switching material looks
+정답: B
+해설: 경로로 대상을 가리키는 프로퍼티가 Relationship이다.
+문제 (KO): 재질 바인딩이 셰이더 데이터를 복사하지 않고 재질 프림을 가리켜야 한다. 쓰는 프로퍼티 종류는?
+  A. 셰이더 값을 안에 저장하는 속성이다
+  B. 경로로 재질을 가리키는 관계이다
+  C. 재질 이름을 담은 커스텀 데이터이다
+  D. 룩을 전환하는 variant 선택이다
+------------------------------------------------------------------------
+
+[23/120] ID: U1-23 | 풀: unit | 도메인: D1 | 주제: 6 기본값과 Time Sample | 태그: Time sample 적용 | 단일선택
+Q (EN): A joint angle is keyed only at time code 24, and evaluating there returns that keyed angle. What was authored at 24?
+  A. A time sample: a value at a specific time code
+  B. A default value used at every evaluation time
+  C. Interpolation estimating between two key values
+  D. Stage metadata converting codes into seconds
+정답: A
+해설: 특정 time code에 작성한 값이 time sample이다.
+문제 (KO): 관절 각도가 time code 24에만 키가 있고 그곳에서 평가하면 그 각도가 나온다. 24에 작성된 것은?
+  A. 특정 시간 좌표의 샘플 값이다
+  B. 모든 평가 시간에 쓰는 기본값이다
+  C. 두 키 사이를 추정하는 보간이다
+  D. 초로 바꾸는 전체 메타데이터이다
+------------------------------------------------------------------------
+
+[24/120] ID: U1-24 | 풀: unit | 도메인: D1 | 주제: 5 스키마(Schema) | 태그: Typed 스키마 판단 | 단일선택
+Q (EN): A prim's type itself is Mesh, defining what the prim is before any extra properties are added. Which schema kind defines it?
+  A. A typed schema that defines what a prim is
+  B. An applied schema listed in apiSchemas entries
+  C. A custom schema defined by one project team
+  D. A variant set offering switchable alternatives
+정답: A
+해설: Typed schema가 프림 타입 자체를 정의한다.
+문제 (KO): 프림 타입 자체가 Mesh로, 추가 프로퍼티 전에 프림이 무엇인지 정한다. 이를 정의하는 스키마 종류는?
+  A. 타입 자체를 정의하는 typed 스키마이다
+  B. apiSchemas에 적는 스키마이다
+  C. 한 프로젝트 팀이 정의한 커스텀 스키마이다
+  D. 전환 대안을 제공하는 variant set이다
+------------------------------------------------------------------------
+
+[25/120] ID: U1-25 | 풀: unit | 도메인: D1 | 주제: 1 Stage·Layer·Prim의 구조 | 태그: Prim 구성 판단 | 단일선택
+Q (EN): A prim holds a mass property and two child prims, and appears as a node in the hierarchy. What is it?
+  A. A layer storing opinions about the scene
+  B. A stage composing several layer files
+  C. A prim: a scene-graph node with properties
+  D. An opinion authored inside a layer file
+정답: C
+해설: Prim은 속성과 자식을 가질 수 있는 장면 그래프 노드이다.
+문제 (KO): 프림이 질량 프로퍼티와 자식 프림 둘을 가지고 계층의 노드로 나타난다. 이것은 무엇인가?
+  A. 장면에 대한 의견을 저장하는 레이어이다
+  B. 여러 레이어 파일을 합성하는 스테이지이다
+  C. 프로퍼티를 가진 장면 그래프 노드인 프림이다
+  D. 레이어 파일 안에 작성되어 담긴 의견이다
+------------------------------------------------------------------------
+
+[26/120] ID: U1-26 | 풀: unit | 도메인: D1 | 주제: 3 파일 포맷 선택 | 태그: .usd 판단 | 단일선택
+Q (EN): A file named asset.usd could be opened by a text editor or a binary reader. What does the extension alone tell you?
+  A. It may hold either text or binary USD data
+  B. It must be text because editors can open it
+  C. It must be binary because production uses binary
+  D. It is a package containing texture assets too
+정답: A
+해설: .usd는 텍스트·바이너리 둘 다 담을 수 있는 범용 확장자이다.
+문제 (KO): asset.usd 파일이 텍스트 편집기로도 바이너리 리더로도 열릴 수 있다. 확장자만으로 알 수 있는 것은?
+  A. 텍스트·바이너리 데이터를 담을 수 있다
+  B. 편집기가 열 수 있으니 반드시 텍스트이다
+  C. 제작에서 쓰니 반드시 바이너리이다
+  D. 텍스처 에셋까지 담은 패키지이다
+------------------------------------------------------------------------
+
+[27/120] ID: U1-27 | 풀: unit | 도메인: D1 | 주제: 6 기본값과 Time Sample | 태그: 조합·Time code와 초 | 단일선택
+Q (EN): Keys sit at codes 0 and 48, timeCodesPerSecond is 24, and a note says the move lasts two seconds. Why is that consistent?
+  A. Codes are seconds already, so 48 means 48 seconds
+  B. Frames play at 48 per second in the timeline
+  C. Interpolation stretches keys to fit two seconds
+  D. 48 codes divided by 24 per second equals 2 seconds
+정답: D
+해설: Time code는 단위 없는 좌표이고 timeCodesPerSecond가 초로 환산한다.
+문제 (KO): 키가 code 0과 48에 있고 timeCodesPerSecond가 24이며 움직임이 2초 걸린다고 적혀 있다. 왜 맞는가?
+  A. code가 이미 초라서 48은 48초를 뜻한다
+  B. 타임라인에서 초당 48프레임으로 재생된다
+  C. 보간이 키 간격을 2초에 맞게 늘려 준다
+  D. 48 code를 초당 24로 나누면 2초이다
+------------------------------------------------------------------------
+
+[28/120] ID: U1-28 | 풀: unit | 도메인: D1 | 주제: 3 파일 포맷 선택 | 태그: .usdz 선택 | 단일선택
+Q (EN): A client must view a model with textures as one self-contained file, with no editing expected. Which format fits?
+  A. Text .usda for hand editing and review diffs
+  B. Binary .usdc for the fastest possible loading
+  C. Generic .usd hiding whether data is text
+  D. Package .usdz bundling USD and its assets
+정답: D
+해설: .usdz는 USD와 에셋을 묶은 배포용 패키지이다.
+문제 (KO): 고객이 편집 없이 모델과 텍스처를 파일 하나로 봐야 한다. 맞는 포맷은?
+  A. 손 편집과 리뷰를 위한 텍스트 .usda이다
+  B. 가장 빠른 로딩을 위한 바이너리 .usdc이다
+  C. 텍스트 여부를 숨기는 범용 .usd이다
+  D. USD와 에셋을 묶은 패키지 .usdz이다
+------------------------------------------------------------------------
+
+[29/120] ID: U1-29 | 풀: unit | 도메인: D1 | 주제: 7 메타데이터 | 태그: 커스텀 데이터 적용 | 단일선택
+Q (EN): A prim needs studio-specific review status stored as a dictionary that standard schemas do not define. Where does it belong?
+  A. Custom data: user metadata stored as a dictionary
+  B. A typed schema defining the prim's type itself
+  C. A relationship pointing at the review prim
+  D. Stage metadata declaring scene-wide settings
+정답: A
+해설: 커스텀 데이터는 객체에 딕셔너리로 저장하는 사용자 메타데이터이다.
+문제 (KO): 프림에 표준 스키마가 정하지 않은 스튜디오 전용 검토 상태를 딕셔너리로 저장해야 한다. 어디에 속하는가?
+  A. 딕셔너리로 저장하는 사용자 메타데이터인 커스텀 데이터이다
+  B. 프림이 무엇인지 정하는 typed 스키마이다
+  C. 검토 프림을 가리키는 relationship이다
+  D. 장면 전체 설정을 선언하는 스테이지 메타데이터이다
+------------------------------------------------------------------------
+
+[30/120] ID: U1-30 | 풀: unit | 도메인: D1 | 주제: 2 속성: Attribute와 Relationship | 태그: Prim 경로 적용 | 단일선택
+Q (EN): A script breaks whenever prims are renamed in the viewport display, so it switches to stable addresses. What should it use?
+  A. The display color shown for each scene prim
+  B. The order prims were authored in the layer
+  C. The file name of the layer holding each scene prim
+  D. Prim paths such as /World/Robot/Arm as addresses
+정답: D
+해설: 프림은 경로로 주소 지정된다.
+문제 (KO): 스크립트가 뷰포트 표시 이름이 바뀔 때마다 깨져 안정적인 주소로 바꾼다. 무엇을 써야 하는가?
+  A. 각 장면 프림에 표시되는 색상이다
+  B. 프림이 레이어에 작성된 순서이다
+  C. 각 프림이 담긴 레이어의 파일 이름이다
+  D. 프림 경로를 그 프림의 주소로 쓴다
+------------------------------------------------------------------------
+
+[31/120] ID: U2-01 | 풀: unit | 도메인: D2 | 주제: 10 강도 순서 LIVERPS | 태그: 조합·LIVERPS 경합 | 복수선택
+Q (EN): A property has local, variant, reference, and specializes opinions. Which two statements about the outcome are correct? (Select two.)
+  A. The specializes opinion wins as the fallback
+  B. The local opinion is strongest and wins here
+  C. Variant opinions outrank reference opinions
+  D. Reference opinions outrank local opinions
+정답: B, C
+해설: LIVERPS에서 Local이 가장 강하고 VariantSets가 References보다 강하다.
+문제 (KO): 한 프로퍼티에 로컬·variant·reference·specializes 의견이 있다. 결과에 대한 옳은 설명을 2개 고르시오.
+  A. 가장 약한 폴백 의견이 최종적으로 이긴다
+  B. 로컬 의견이 가장 강해 여기서 이긴다
+  C. variant가 참조보다 강하다
+  D. 참조 의견이 로컬 의견보다 강하다
+------------------------------------------------------------------------
+
+[32/120] ID: U2-02 | 풀: unit | 도메인: D2 | 주제: 14 Variant Set | 태그: 조합·Variant 선택과 오버라이드 | 복수선택
+Q (EN): A car asset defaults to a silver look, but a shot layer selects red on the referenced car. Which two statements are correct? (Select two.)
+  A. The shot's selection is an authored opinion
+  B. A stronger layer can change the selection
+  C. Selections can only live inside the asset
+  D. The asset file must be edited to red
+정답: A, B
+해설: Variant 선택도 의견이라 더 강한 레이어에서 바꿀 수 있다.
+문제 (KO): 자동차 에셋 기본 룩은 은색인데 샷 레이어가 참조된 차에 빨강을 선택한다. 옳은 설명을 2개 고르시오.
+  A. 샷의 선택은 작성된 의견이다
+  B. 더 강한 레이어가 선택을 바꿀 수 있다
+  C. 선택은 에셋 안에만 살 수 있다
+  D. 에셋 파일을 빨강으로 편집해야 한다
+------------------------------------------------------------------------
+
+[33/120] ID: U2-03 | 풀: unit | 도메인: D2 | 주제: 14 Variant Set | 태그: Variant set 적용 | 복수선택
+Q (EN): One shoe asset must offer red, blue, and black finishes switchable per shot. Which two statements are correct? (Select two.)
+  A. A variant set can hold the finish alternatives
+  B. Each finish needs a separate referenced asset
+  C. Shots select a finish by authoring a selection
+  D. Finishes must be baked into separate layers
+정답: A, C
+해설: Variant set은 전환 대안을 묶고, 샷은 선택 의견으로 고른다.
+문제 (KO): 신발 에셋 하나가 샷마다 전환 가능한 빨강·파랑·검정 마감을 제공해야 한다. 옳은 설명을 2개 고르시오.
+  A. 대안 집합이 마감들을 모두 담는다
+  B. 마감마다 별도 참조 에셋이 필요하다
+  C. 샷은 선택을 작성해 마감을 고른다
+  D. 마감은 별도 레이어에 구워 넣어야 한다
+------------------------------------------------------------------------
+
+[34/120] ID: U2-04 | 풀: unit | 도메인: D2 | 주제: 15 Inherits와 Specializes | 태그: 조합·Specializes와 Inherits | 복수선택
+Q (EN): A studio wants weak default opinions plus strong shared class opinions for lamps. Which two statements are correct? (Select two.)
+  A. Inherits provides the weakest fallback opinions
+  B. Specializes draws strong opinions from a class
+  C. Specializes provides the weakest fallback opinions
+  D. Inherits draws strong opinions from a class prim
+정답: C, D
+해설: Specializes는 가장 약하고 Inherits는 강하게 작용한다.
+문제 (KO): 스튜디오가 램프에 약한 기본 의견과 강한 공유 클래스 의견을 함께 원한다. 옳은 설명을 2개 고르시오.
+  A. Inherits가 가장 약한 폴백 의견을 제공한다
+  B. Specializes가 클래스에서 강한 의견을 가져온다
+  C. Specializes가 가장 약한 폴백 의견을 제공한다
+  D. Inherits가 클래스 프림에서 강한 의견을 가져온다
+------------------------------------------------------------------------
+
+[35/120] ID: U2-05 | 풀: unit | 도메인: D2 | 주제: 14 Variant Set | 태그: Variant 폴백 적용 | 단일선택
+Q (EN): Some shots never select a trim variant, yet cars must appear with a sensible trim everywhere. What setup ensures that?
+  A. Delete the trim prim from unselected shots
+  B. Mark unselected cars inactive in the stage
+  C. Copy the trim geometry into every shot layer
+  D. Configure a fallback variant for no selection
+정답: D
+해설: 선택이 없을 때 대신 적용되도록 설정한 것이 variant 폴백이다.
+문제 (KO): 일부 샷은 트림 variant를 선택하지 않는데도 차는 어디서나 무난한 트림으로 보여야 한다. 이를 보장하는 설정은?
+  A. 선택 안 된 샷에서 트림 프림을 삭제한다
+  B. 선택 안 된 차를 스테이지에서 비활성화한다
+  C. 트림 지오메트리를 모든 샷 레이어에 복사한다
+  D. 선택 없을 때 쓸 폴백 variant를 설정한다
+------------------------------------------------------------------------
+
+[36/120] ID: U2-06 | 풀: unit | 도메인: D2 | 주제: 15 Inherits와 Specializes | 태그: Inherits 적용 | 단일선택
+Q (EN): Two hundred lamps must all change color by editing one shared source. Which arc connects them to that source?
+  A. Payload, deferring lamp content until needed
+  B. Specializes, adding weakest fallback opinions
+  C. Inherits, pulling class opinions in strongly
+  D. Reference, bringing in an external lamp asset
+정답: C
+해설: Inherits는 클래스 프림의 의견을 강하게 가져온다.
+문제 (KO): 램프 200개가 공유 원본 하나를 고쳐 모두 색이 바뀌어야 한다. 램프를 그 원본에 잇는 아크는?
+  A. 램프 콘텐츠를 미루는 아크이다
+  B. 가장 약한 폴백을 더하는 아크이다
+  C. 클래스에서 의견을 가져오는 아크이다
+  D. 외부 램프 에셋을 가져오는 아크이다
+------------------------------------------------------------------------
+
+[37/120] ID: U2-07 | 풀: unit | 도메인: D2 | 주제: 12 Payload | 태그: Payload 선택 | 단일선택
+Q (EN): A city interior is heavy and only needed in close-up shots, so layout wants it skipped by default. Which arc fits?
+  A. Reference, always loading the interior content
+  B. Inherits, sharing opinions from a class prim
+  C. Variant set, switching interior look options
+  D. Payload, loadable or unloadable on demand
+정답: D
+해설: Payload는 콘텐츠를 필요할 때 로드·언로드할 수 있다.
+문제 (KO): 도시 내부가 무겁고 클로즈업 샷에서만 필요해 레이아웃은 기본으로 건너뛰려 한다. 맞는 아크는?
+  A. 내부 콘텐츠를 항상 로드하는 Reference이다
+  B. 클래스 프림 의견을 공유하는 Inherits이다
+  C. 내부 룩을 전환하는 variant set이다
+  D. 필요할 때 로드·언로드하는 Payload이다
+------------------------------------------------------------------------
+
+[38/120] ID: U2-08 | 풀: unit | 도메인: D2 | 주제: 11 Reference | 태그: Reference 적용 | 단일선택
+Q (EN): Fifty shots need the same robot, and one fix to the robot should reach every shot. Which arc brings it in?
+  A. Payload, deferring the robot until close-ups
+  B. Specializes, adding weak fallback opinions
+  C. Relocates, renaming prims from references
+  D. Reference, composing the robot from its asset
+정답: D
+해설: Reference는 외부 에셋의 프림을 합성해 온다.
+문제 (KO): 50개 샷에 같은 로봇이 필요하고 로봇 수정 한 번이 모든 샷에 닿아야 한다. 로봇을 가져오는 아크는?
+  A. 클로즈업까지 로봇을 미루는 Payload이다
+  B. 약한 폴백 의견을 더하는 Specializes이다
+  C. 참조 프림 이름을 바꾸는 Relocates이다
+  D. 에셋에서 로봇을 합성해 오는 Reference이다
+------------------------------------------------------------------------
+
+[39/120] ID: U2-09 | 풀: unit | 도메인: D2 | 주제: 9 합성 아크 개요 | 태그: 값 해결 적용 | 단일선택
+Q (EN): Layout sets a door open and animation sets it closed in a weaker position, yet one state shows. What decided it?
+  A. Value resolution following the strength order
+  B. The order files were copied onto the disk
+  C. The renderer preferring the open door state
+  D. Alphabetical order of department layer names
+정답: A
+해설: 경합 의견의 최종값은 강도 순서에 따른 값 해결로 정해진다.
+문제 (KO): 레이아웃은 문을 열림으로, 애니메이션은 더 약한 위치에서 닫힘으로 정했는데 한 상태만 보인다. 무엇이 정했는가?
+  A. 강도 순서를 따르는 값 해결이다
+  B. 파일이 복사되어 온 순서이다
+  C. 열린 문 상태를 선호하는 렌더러이다
+  D. 부서 레이어 이름의 알파벳 순서이다
+------------------------------------------------------------------------
+
+[40/120] ID: U2-10 | 풀: unit | 도메인: D2 | 주제: 13 Sublayer와 협업 | 태그: 부서 레이어 적용 | 단일선택
+Q (EN): Animators keep overwriting lighting work in one shared shot file. What structural change stops the overwrites?
+  A. Assign a separate sublayer to each department
+  B. Ask teams to save the shared file less often
+  C. Merge all work into the root layer nightly
+  D. Rename the shared file with clearer wording
+정답: A
+해설: 부서별 서브레이어로 소유권을 나누면 덮어쓰기를 막을 수 있다.
+문제 (KO): 애니메이터가 공유 샷 파일 하나에서 라이팅 작업을 계속 덮어쓴다. 덮어쓰기를 막는 구조 변화는?
+  A. 부서마다 맡을 서브레이어를 나눠 준다
+  B. 팀들에게 공유 파일을 덜 자주 저장하게 한다
+  C. 밤마다 모든 작업을 루트에 합친다
+  D. 공유 파일 이름을 더 명확하게 바꾼다
+------------------------------------------------------------------------
+
+[41/120] ID: U2-11 | 풀: unit | 도메인: D2 | 주제: 12 Payload | 태그: 지연 로딩 적용 | 단일선택
+Q (EN): A stage opens slowly because every building interior loads, though artists edit only exteriors. What helps most?
+  A. Flatten the city into one large layer file
+  B. Rename building prims with shorter names
+  C. Defer interiors with payloads until needed
+  D. Bake interiors into exterior geometry data
+정답: C
+해설: 무거운 콘텐츠를 쓸 때까지 미루는 지연 로딩이 payload 용도이다.
+문제 (KO): 모든 건물 내부가 로드돼 스테이지가 느리게 열리는데 아티스트는 외관만 편집한다. 가장 도움이 되는 것은?
+  A. 도시를 큰 레이어 파일 하나로 평탄화한다
+  B. 건물 프림 이름을 더 짧은 이름으로 바꾼다
+  C. 내부 콘텐츠를 필요할 때까지 미룬다
+  D. 내부를 외관 지오메트리에 구워 넣는다
+------------------------------------------------------------------------
+
+[42/120] ID: U2-12 | 풀: unit | 도메인: D2 | 주제: 11 Reference | 태그: 참조 오버라이드 적용 | 단일선택
+Q (EN): A referenced chair is red in its asset, but one shot needs blue without editing the asset. What should the shot author?
+  A. A copied chair asset recolored for the shot
+  B. A variant set added inside the chair asset
+  C. A stronger override on the referenced prim
+  D. A payload deferring the chair's color load
+정답: C
+해설: 참조 오버라이드는 참조된 프림 일부를 덮는 더 강한 의견이다.
+문제 (KO): 참조된 의자는 에셋에서 빨강인데 한 샷에서는 에셋을 고치지 않고 파랑이어야 한다. 샷에서 작성할 것은?
+  A. 샷용으로 복사해 색을 바꾼 의자 에셋이다
+  B. 의자 에셋 안에 추가하는 variant set이다
+  C. 참조된 프림에 대한 더 강한 오버라이드이다
+  D. 색상 로딩을 미루는 payload이다
+------------------------------------------------------------------------
+
+[43/120] ID: U2-13 | 풀: unit | 도메인: D2 | 주제: 10 강도 순서 LIVERPS | 태그: 로컬 의견 경합 | 단일선택
+Q (EN): A local opinion opens a door while a referenced asset closes it. Which state does the stage show, and why?
+  A. Closed, because referenced assets always win
+  B. Open, because local opinions are strongest
+  C. Neither, because equal opinions cancel out
+  D. Whichever opinion was authored most recently
+정답: B
+해설: Local이 Reference보다 강해 로컬 의견이 이긴다.
+문제 (KO): 로컬 의견은 문을 열고 참조 에셋은 닫는다. 스테이지에 보이는 상태와 이유는?
+  A. 참조 쪽이 항상 이기므로 닫힘이다
+  B. 로컬 의견이 가장 강하므로 열림이다
+  C. 동등한 의견이 상쇄되므로 둘 다 아니다
+  D. 가장 최근에 작성된 의견 쪽이다
+------------------------------------------------------------------------
+
+[44/120] ID: U2-14 | 풀: unit | 도메인: D2 | 주제: 10 강도 순서 LIVERPS | 태그: 조합·강도 순서 판단 | 단일선택
+Q (EN): Variant and payload opinions compete for one property, and no local opinion exists. Which opinion wins?
+  A. The payload, because payloads load last of all
+  B. The variant, ranked above payloads in LIVERPS
+  C. The weaker one, to preserve the source data
+  D. Both, merged into an averaged property value
+정답: B
+해설: VariantSets는 Payloads보다 강하다.
+문제 (KO): variant와 payload 의견이 한 프로퍼티를 두고 경합하고 로컬 의견은 없다. 어느 의견이 이기는가?
+  A. 늦게 로드되는 payload 의견이다
+  B. 강도 순서에서 위인 variant이다
+  C. 원본 보호를 위해 더 약한 쪽 의견이다
+  D. 둘 다 하나의 평균값으로 합쳐진다
+------------------------------------------------------------------------
+
+[45/120] ID: U2-15 | 풀: unit | 도메인: D2 | 주제: 9 합성 아크 개요 | 태그: 비파괴 편집 적용 | 단일선택
+Q (EN): An artist recolors a referenced chair in the shot layer while the chair asset remains untouched. What kind of edit is this?
+  A. Destructive editing rewriting the source asset
+  B. Flattening the shot into one baked layer file
+  C. Non-destructive editing via a stronger opinion
+  D. Rolling the chair back to an older revision
+정답: C
+해설: 원본을 바꾸지 않고 의견을 더하는 것이 비파괴 편집이다.
+문제 (KO): 아티스트가 의자 에셋은 그대로 두고 샷 레이어에서 참조된 의자 색을 바꾼다. 어떤 편집인가?
+  A. 원본을 다시 쓰는 파괴적 편집이다
+  B. 샷을 레이어 하나로 평탄화하는 것이다
+  C. 더 강한 의견으로 하는 비파괴 편집이다
+  D. 의자를 옛 개정본으로 되돌리는 것이다
+------------------------------------------------------------------------
+
+[46/120] ID: U2-16 | 풀: unit | 도메인: D2 | 주제: 10 강도 순서 LIVERPS | 태그: 더 강한 의견 판단 | 단일선택
+Q (EN): Three opinions compete and the stage shows the value from the highest-ranked arc. What is that winning opinion called?
+  A. The overridden opinion losing during resolution
+  B. The stronger opinion winning by strength order
+  C. The local opinion in the shot layer stack
+  D. The fallback opinion used when unselected
+정답: B
+해설: 경합에서 강도 순서로 이기는 의견이 더 강한 의견이다.
+문제 (KO): 의견 셋이 경합하고 스테이지는 가장 높은 순위 아크의 값을 보여준다. 이기는 의견을 무엇이라 부르는가?
+  A. 강한 의견에 밀린 덮인 의견이다
+  B. 강도 순서로 이기는 더 강한 의견이다
+  C. 샷 레이어 스택의 로컬 의견이다
+  D. 선택 없을 때 쓰는 폴백 의견이다
+------------------------------------------------------------------------
+
+[47/120] ID: U2-17 | 풀: unit | 도메인: D2 | 주제: 12 Payload | 태그: 페이로드 로딩 적용 | 단일선택
+Q (EN): A supervisor opens a city stage with only hero buildings loaded, then loads the rest for a wide shot. What is being controlled?
+  A. Variant selections switching building look options
+  B. Payload loading: which payloads load or unload
+  C. Kind metadata classifying building hierarchy roles
+  D. Edit targets choosing where opinions are authored
+정답: B
+해설: 페이로드 로딩은 열 때나 그 후 로드·언로드를 정하는 것이다.
+문제 (KO): 감독이 주인공 건물만 로드해 도시 스테이지를 열고 와이드 샷용으로 나머지를 로드한다. 무엇을 조절하는가?
+  A. 건물 룩을 바꾸는 variant 선택이다
+  B. 로드·언로드 대상을 정하는 것이다
+  C. 계층 역할을 나누는 kind 메타데이터이다
+  D. 의견 작성 위치를 정하는 편집 대상이다
+------------------------------------------------------------------------
+
+[48/120] ID: U2-18 | 풀: unit | 도메인: D2 | 주제: 16 의견이 보이지 않을 때 | 태그: 조합·합성 디버깅 | 단일선택
+Q (EN): A color opinion does not show, the prim is active, and its payload is loaded. What should the artist trace first?
+  A. Which layer's opinion wins for that property
+  B. Whether the prim path follows naming rules
+  C. How many prims the composed scene contains
+  D. Which renderer delegate draws the viewport
+정답: A
+해설: 합성 디버깅은 프로퍼티별로 이기는 레이어 의견을 추적한다.
+문제 (KO): 색상 의견이 보이지 않는데 프림은 활성이고 payload도 로드됐다. 아티스트가 먼저 추적할 것은?
+  A. 그 프로퍼티에서 이기는 레이어 의견이다
+  B. 프림 경로가 명명 규칙을 따르는지이다
+  C. 합성 장면에 프림이 몇 개 있는지이다
+  D. 어느 델리게이트가 뷰포트를 그리는지이다
+------------------------------------------------------------------------
+
+[49/120] ID: U2-19 | 풀: unit | 도메인: D2 | 주제: 16 의견이 보이지 않을 때 | 태그: 비활성 프림 진단 | 단일선택
+Q (EN): A whole subtree vanishes from composition, including children, though its data still exists in layers. What is the likeliest cause?
+  A. An unloaded payload keeping only its scene prim
+  B. An inactive prim excluding children from traversal
+  C. A missing reference with an unresolved asset file path
+  D. A fallback variant applying the default look
+정답: B
+해설: 비활성 프림은 기본 순회에서 제외되어 자식이 합성되지 않는다.
+문제 (KO): 데이터는 레이어에 있는데 자식까지 하위 트리 전체가 합성에서 사라진다. 가장 가능성 높은 원인은?
+  A. 프림만 남기는 미로드 payload이다
+  B. 자식을 순회에서 제외하는 비활성 프림이다
+  C. 경로가 해석되지 않는 누락 참조이다
+  D. 기본 룩으로 돌아가는 폴백 설정이다
+------------------------------------------------------------------------
+
+[50/120] ID: U2-20 | 풀: unit | 도메인: D2 | 주제: 13 Sublayer와 협업 | 태그: 레이어 스택 판단 | 단일선택
+Q (EN): A shot root layer lists layout, animation, and lighting sublayers in order. What is that ordered structure called?
+  A. A scene graph of nested prims and children
+  B. A dependency graph of assets and layers
+  C. A variant set of switchable shot alternatives
+  D. A layer stack combining sublayer opinions
+정답: D
+해설: 레이어 스택은 루트와 서브레이어 의견이 합쳐지는 순서 있는 집합이다.
+문제 (KO): 샷 루트 레이어가 레이아웃·애니메이션·라이팅 서브레이어를 순서대로 나열한다. 이 순서 구조를 무엇이라 부르는가?
+  A. 중첩 프림과 자식의 장면 그래프이다
+  B. 에셋과 레이어의 의존성 그래프이다
+  C. 전환 가능한 샷 대안들의 집합이다
+  D. 서브레이어 의견을 합치는 레이어 스택이다
+------------------------------------------------------------------------
+
+[51/120] ID: U2-21 | 풀: unit | 도메인: D2 | 주제: 13 Sublayer와 협업 | 태그: Sublayer 판단 | 단일선택
+Q (EN): Lighting contributes opinions through a layer included in the shot stack, without touching layout's file. What is that layer?
+  A. A child prim nested under the shot root prim
+  B. A session layer for unsaved temporary edits
+  C. A class prim supplying shared opinions strongly
+  D. A sublayer contributing opinions to the stack
+정답: D
+해설: Sublayer는 레이어 스택에 포함되어 의견을 보태는 레이어이다.
+문제 (KO): 라이팅이 레이아웃 파일을 건드리지 않고 샷 스택에 포함된 레이어로 의견을 보탠다. 그 레이어는 무엇인가?
+  A. 샷 루트 프림 아래 중첩된 자식 프림이다
+  B. 임시 편집을 담는 세션 레이어이다
+  C. 공유 의견을 강하게 주는 클래스 프림이다
+  D. 스택에 의견을 보태는 서브레이어이다
+------------------------------------------------------------------------
+
+[52/120] ID: U2-22 | 풀: unit | 도메인: D2 | 주제: 14 Variant Set | 태그: 룩 variant 적용 | 단일선택
+Q (EN): A product viewer switches one shoe between finishes without swapping assets. What mechanism provides the finishes?
+  A. Payloads per finish, loaded one at a time
+  B. Look variants inside a variant set on the shoe
+  C. Custom data listing finish names as text
+  D. Separate shoe assets referenced in sequence
+정답: B
+해설: 외형 대안은 룩 variant로 만들어 전환한다.
+문제 (KO): 제품 뷰어가 에셋 교체 없이 신발 하나의 마감을 전환한다. 마감을 제공하는 메커니즘은?
+  A. 마감별 payload를 하나씩 로드한다
+  B. 신발에 담긴 룩 variant이다
+  C. 마감 이름을 텍스트로 적은 커스텀 데이터이다
+  D. 신발 에셋들을 순서대로 참조해 쓴다
+------------------------------------------------------------------------
+
+[53/120] ID: U2-23 | 풀: unit | 도메인: D2 | 주제: 15 Inherits와 Specializes | 태그: 클래스 프림 판단 | 단일선택
+Q (EN): An abstract prim never renders itself but supplies shared opinions that lamps inherit. What is it?
+  A. A class prim supplying opinions via inherits
+  B. A component model referenced into many sets
+  C. A group prim organizing children for layout
+  D. A payload prim deferring heavy content load
+정답: A
+해설: 클래스 프림은 inherits로 공유 의견을 주는 추상 프림이다.
+문제 (KO): 추상 프림이 직접 렌더링되지는 않지만 램프가 물려받는 공유 의견을 제공한다. 이것은 무엇인가?
+  A. inherits로 의견을 주는 클래스 프림이다
+  B. 여러 세트에 참조되는 component 모델이다
+  C. 레이아웃용으로 자식을 정리하는 그룹 프림이다
+  D. 무거운 콘텐츠 로딩을 미루는 payload 프림이다
+------------------------------------------------------------------------
+
+[54/120] ID: U2-24 | 풀: unit | 도메인: D2 | 주제: 11 Reference | 태그: 에셋 재사용 적용 | 단일선택
+Q (EN): One robot asset is referenced by fifty shots, and fixing it once updates all of them. What benefit is this?
+  A. Deferred loading of heavy robot content
+  B. Variant switching between robot look options
+  C. Asset reuse without copying the data
+  D. Stronger local opinions in each shot layer
+정답: C
+해설: 에셋 재사용은 데이터를 복사하지 않고 한 에셋을 여러 곳에 쓰는 것이다.
+문제 (KO): 로봇 에셋 하나를 50개 샷이 참조하고 한 번 고치면 모두 업데이트된다. 이 이점은 무엇인가?
+  A. 무거운 로봇 콘텐츠의 지연 로딩이다
+  B. 로봇 룩 옵션 사이의 variant 전환이다
+  C. 데이터를 복사하지 않는 에셋 재사용이다
+  D. 각 샷 레이어의 더 강한 로컬 의견이다
+------------------------------------------------------------------------
+
+[55/120] ID: U2-25 | 풀: unit | 도메인: D2 | 주제: 13 Sublayer와 협업 | 태그: 세션 레이어 적용 | 단일선택
+Q (EN): A reviewer tests a camera move only for this session, with nothing saved to production files. Where does the test go?
+  A. The session layer for unsaved temporary edits
+  B. The root layer so the whole team can see the test
+  C. The referenced camera asset's layer file
+  D. A variant set authored on the camera prim
+정답: A
+해설: 세션 레이어는 파일에 저장하지 않을 임시 편집을 담는다.
+문제 (KO): 검토자가 제작 파일에 저장하지 않고 이번 세션에서만 카메라 움직임을 시험한다. 시험은 어디에 두는가?
+  A. 세션 전용 임시 편집 레이어이다
+  B. 팀 전체가 보도록 루트 레이어이다
+  C. 참조 카메라 에셋의 레이어 파일이다
+  D. 카메라 프림에 작성한 대안 집합이다
+------------------------------------------------------------------------
+
+[56/120] ID: U2-26 | 풀: unit | 도메인: D2 | 주제: 16 의견이 보이지 않을 때 | 태그: 미로드 페이로드 진단 | 단일선택
+Q (EN): A building prim exists but its interior is missing with no error reported. What is the likeliest explanation?
+  A. The payload is unloaded, so content is uncomposed
+  B. The building was deleted from every layer file
+  C. The renderer refuses interior geometry drawing
+  D. Kind metadata hides the building's child prims
+정답: A
+해설: 미로드 payload는 프림은 남지만 콘텐츠가 합성되지 않는다.
+문제 (KO): 건물 프림은 있는데 내부가 없고 오류도 보고되지 않는다. 가장 가능성 높은 설명은?
+  A. 아직 안 불러와 콘텐츠가 합성되지 않았다
+  B. 건물이 모든 레이어 파일에서 삭제됐다
+  C. 렌더러가 내부 그리기를 거부한다
+  D. 역할 메타데이터가 건물 자식을 숨긴다
+------------------------------------------------------------------------
+
+[57/120] ID: U2-27 | 풀: unit | 도메인: D2 | 주제: 11 Reference | 태그: 참조 에셋 판단 | 단일선택
+Q (EN): A chair model is brought into many scenes through references rather than copies. What is the chair model in those scenes?
+  A. A session layer holding temporary chair edits
+  B. A class prim supplying shared chair opinions
+  C. A referenced asset reused across the scenes
+  D. A payload deferred until close-up shots
+정답: C
+해설: 참조 에셋은 참조로 여러 장면에서 재사용되는 콘텐츠이다.
+문제 (KO): 의자 모델이 복사본이 아닌 참조로 여러 장면에 들어온다. 그 장면들에서 의자 모델은 무엇인가?
+  A. 임시 의자 편집을 담은 세션 레이어이다
+  B. 공유 의자 의견을 주는 클래스 프림이다
+  C. 장면들에 재사용되는 참조 에셋이다
+  D. 클로즈업까지 미뤄진 payload이다
+------------------------------------------------------------------------
+
+[58/120] ID: U2-28 | 풀: unit | 도메인: D2 | 주제: 9 합성 아크 개요 | 태그: 합성 아크 판단 | 단일선택
+Q (EN): Reference, payload, and inherits each bring opinions into a prim from elsewhere. What are these mechanisms collectively called?
+  A. Composition arcs bringing opinions into prims
+  B. Layer stacks ordering department opinions
+  C. Variant sets offering switchable alternatives
+  D. Load rules controlling payload loading state
+정답: A
+해설: 합성 아크는 다른 곳에서 의견을 프림으로 가져오는 메커니즘이다.
+문제 (KO): Reference·payload·inherits가 각각 다른 곳에서 의견을 프림으로 가져온다. 이 메커니즘들을 통틀어 무엇이라 부르는가?
+  A. 의견을 가져오는 합성 아크이다
+  B. 부서 의견을 정렬하는 레이어 스택이다
+  C. 전환 대안을 제공하는 집합이다
+  D. 로딩 상태를 정하는 로드 규칙이다
+------------------------------------------------------------------------
+
+[59/120] ID: U2-29 | 풀: unit | 도메인: D2 | 주제: 12 Payload | 태그: 로드 규칙 적용 | 단일선택
+Q (EN): One heavy building must stay unloaded for layout while neighboring buildings load normally. What controls that per prim?
+  A. Kind metadata classifying the building's role
+  B. Load rules such as loadNone on that prim
+  C. Variant selections switching building looks
+  D. Up-axis metadata declared for the scene
+정답: B
+해설: 프림별 페이로드 로딩은 로드 규칙으로 정한다.
+문제 (KO): 레이아웃에게는 무거운 건물 하나만 안 불러오고 이웃 건물은 평소처럼 로드돼야 한다. 프림별로 정하는 것은?
+  A. 건물 역할을 분류하는 kind 메타데이터이다
+  B. 그 프림의 loadNone 같은 로드 규칙이다
+  C. 건물 룩을 전환하는 variant 선택이다
+  D. 장면에 선언된 위쪽 축 메타데이터이다
+------------------------------------------------------------------------
+
+[60/120] ID: U2-30 | 풀: unit | 도메인: D2 | 주제: 16 의견이 보이지 않을 때 | 태그: 조합·덮인 의견 진단 | 단일선택
+Q (EN): An artist's authored value exists in a layer but a stronger opinion wins, so the value never shows. What is the artist's opinion?
+  A. A missing reference with an unresolved path
+  B. An inactive prim excluded from traversal
+  C. A composition error reported during opening
+  D. An overridden opinion losing during resolution
+정답: D
+해설: 덮인 의견은 더 강한 의견에 밀려 적용되지 않는다.
+문제 (KO): 아티스트가 작성한 값이 레이어에 있지만 더 강한 의견이 이겨 값이 보이지 않는다. 아티스트의 의견은 무엇인가?
+  A. 대상을 찾지 못하는 누락 참조이다
+  B. 순회에서 제외된 비활성 프림이다
+  C. 열 때 보고되는 합성 오류이다
+  D. 해석 과정에서 밀리는 덮인 의견이다
+------------------------------------------------------------------------
+
+[61/120] ID: U3-01 | 풀: unit | 도메인: D3 | 주제: 23 에셋 가이드라인 | 태그: 조합·피벗과 인터페이스 | 복수선택
+Q (EN): A door asset must rotate at its hinge and keep a stable structure other scenes reference. Which two statements are correct? (Select two.)
+  A. Put the pivot at a natural manipulation point
+  B. Move the pivot to the door's geometric center
+  C. Rename internal prims freely after publishing
+  D. Keep the referenced prim structure stable
+정답: A, D
+해설: 피벗은 조작이 자연스러운 위치에 두고, 에셋 인터페이스는 안정적으로 유지한다.
+문제 (KO): 문 에셋이 경첩에서 회전하고 다른 장면이 참조하는 안정적인 구조를 유지해야 한다. 옳은 설명을 2개 고르시오.
+  A. 피벗을 조작하기 자연스러운 곳에 둔다
+  B. 피벗을 문의 기하학적 중심으로 옮긴다
+  C. 발행 뒤 내부 프림 이름을 자유롭게 바꾼다
+  D. 참조되는 프림 구조를 안정적으로 유지한다
+------------------------------------------------------------------------
+
+[62/120] ID: U3-02 | 풀: unit | 도메인: D3 | 주제: 20 버전 관리 | 태그: 조합·최신 버전과 고정 | 복수선택
+Q (EN): Layout wants prop updates automatically, while final shots must stay reproducible. Which two statements are correct? (Select two.)
+  A. Latest-version references float to new revisions
+  B. Pinning makes references follow new revisions
+  C. Pinning locks final shots to specific versions
+  D. Latest references guarantee shot reproducibility
+정답: A, C
+해설: 최신 버전 참조는 따라가고, 버전 고정은 재현성을 위해 특정 버전에 묶는다.
+문제 (KO): 레이아웃은 소품 업데이트를 자동으로 받고 최종 샷은 재현 가능해야 한다. 옳은 설명을 2개 고르시오.
+  A. 최신 버전 참조는 새 개정본으로 따라간다
+  B. 버전 고정은 참조가 새 개정본을 따르게 한다
+  C. 버전 고정은 최종 샷을 특정 버전에 묶는다
+  D. 최신 참조가 샷 재현성을 보장한다
+------------------------------------------------------------------------
+
+[63/120] ID: U3-03 | 풀: unit | 도메인: D3 | 주제: 18 워크플로 다이어그램 | 태그: 조합·데이터 흐름과 인계 | 복수선택
+Q (EN): Modeling publishes Friday, animation starts Monday, and data moves toward rendering. Which two statements are correct? (Select two.)
+  A. Handoffs delete prior teams' layer opinions
+  B. Friday is a handoff point between the teams
+  C. Data flow runs from rendering back to modeling
+  D. Scene data moves from creation to final use
+정답: B, D
+해설: 인계 지점에서 작업이 넘어가고 데이터는 생성에서 사용처로 흐른다.
+문제 (KO): 모델링이 금요일 발행하고 애니메이션이 월요일 시작하며 데이터는 렌더링으로 이동한다. 옳은 설명을 2개 고르시오.
+  A. 인계가 앞 팀의 레이어 의견을 지운다
+  B. 금요일은 팀 사이의 인계 지점이다
+  C. 데이터 흐름은 렌더링에서 모델링으로 간다
+  D. 데이터가 생성 지점에서 사용처로 이동한다
+------------------------------------------------------------------------
+
+[64/120] ID: U3-04 | 풀: unit | 도메인: D3 | 주제: 22 의존성과 인계 | 태그: 의존성 진단 | 단일선택
+Q (EN): A robot asset only resolves when its material library is present, and shots break without it. What relationship is this?
+  A. A dependency: the robot needs the library to resolve
+  B. A variant selection switching the robot's look
+  C. A naming convention keeping robot names consistent
+  D. A package of files plus attached review notes
+정답: A
+해설: 한 에셋이 해석되려면 다른 에셋이 필요한 관계가 의존성이다.
+문제 (KO): 로봇 에셋은 재질 라이브러리가 있어야 해석되고 없으면 샷이 깨진다. 이 관계는 무엇인가?
+  A. 로봇 해석에 라이브러리가 필요한 의존성이다
+  B. 로봇 룩을 전환하는 variant 선택이다
+  C. 로봇 이름을 일관되게 하는 명명 규칙이다
+  D. 리뷰 메모를 붙여 넘기는 파일 패키지이다
+------------------------------------------------------------------------
+
+[65/120] ID: U3-05 | 풀: unit | 도메인: D3 | 주제: 24 병목에 맞는 기능 선택 | 태그: 병목 진단 | 단일선택
+Q (EN): Every shot waits on one slow validation step while other steps sit idle. What is that step in workflow terms?
+  A. A handoff point between two pipeline teams
+  B. A bottleneck limiting the whole workflow speed
+  C. A validation gate checking content quality
+  D. One workflow step with defined in/out sides
+정답: B
+해설: 병목은 워크플로를 느리게 하는 제한 요소이다.
+문제 (KO): 다른 단계는 쉬는데 모든 샷이 느린 검증 단계 하나를 기다린다. 워크플로 용어로 그 단계는 무엇인가?
+  A. 두 파이프라인 팀 사이의 인계 지점이다
+  B. 전체 워크플로 속도를 제한하는 병목이다
+  C. 콘텐츠 품질을 검사하는 검증 게이트이다
+  D. 입출력이 정해진 워크플로 단계이다
+------------------------------------------------------------------------
+
+[66/120] ID: U3-06 | 풀: unit | 도메인: D3 | 주제: 17 서브레이어 기반 워크스트림 | 태그: 샷 레이어 스택 적용 | 단일선택
+Q (EN): Layout, animation, and lighting work on one shot without overwriting each other. What structure enables that?
+  A. One shared layer edited in turns by teams
+  B. A variant set switching department looks
+  C. Payloads per department loaded in sequence
+  D. Department sublayers stacked for the shot
+정답: D
+해설: 샷 레이어 스택은 부서 서브레이어를 합친 구조이다.
+문제 (KO): 레이아웃·애니메이션·라이팅이 서로 덮어쓰지 않고 한 샷에서 작업한다. 이를 가능하게 하는 구조는?
+  A. 팀이 번갈아 편집하는 공유 레이어 하나이다
+  B. 부서 룩을 전환하는 variant set이다
+  C. 부서별 payload를 순서대로 로드한다
+  D. 부서 서브레이어로 이뤄진 샷 스택이다
+------------------------------------------------------------------------
+
+[67/120] ID: U3-07 | 풀: unit | 도메인: D3 | 주제: 22 의존성과 인계 | 태그: 인계 패키지 적용 | 단일선택
+Q (EN): Modeling hands a robot to rigging with the asset, textures, and known-issue notes agreed in advance. What is sent?
+  A. The agreed package of files and handoff notes
+  B. Only the robot file, explained verbally later
+  C. A rendered turntable video of the robot
+  D. The entire project folder without selection
+정답: A
+해설: 인계 패키지는 합의한 파일과 메모의 집합이다.
+문제 (KO): 모델링이 사전 합의대로 에셋·텍스처·알려진 문제 메모와 함께 로봇을 리깅에 넘긴다. 보내는 것은 무엇인가?
+  A. 합의한 파일·메모 인계 패키지이다
+  B. 로봇 파일만 보내고 나중에 말로 설명한다
+  C. 로봇의 턴테이블 렌더링 영상이다
+  D. 선별 없는 프로젝트 폴더 전체이다
+------------------------------------------------------------------------
+
+[68/120] ID: U3-08 | 풀: unit | 도메인: D3 | 주제: 20 버전 관리 | 태그: 롤백 적용 | 단일선택
+Q (EN): A new prop revision breaks every referencing shot on deadline day. What is the soundest immediate move?
+  A. Lock all shots onto the broken revision
+  B. Roll back to the previous working revision
+  C. Rename the prop prim in every affected shot
+  D. Flatten shots to bake in the broken state
+정답: B
+해설: 문제가 생기면 이전 버전으로 돌아가는 롤백이 즉각 조치이다.
+문제 (KO): 새 소품 개정본이 마감일에 참조하는 모든 샷을 깨뜨린다. 가장 타당한 즉각 조치는?
+  A. 모든 샷을 깨진 개정본에 묶어 둔다
+  B. 이전에 동작하던 개정본으로 되돌린다
+  C. 영향받은 샷마다 소품 이름을 바꾼다
+  D. 샷을 평탄화해 깨진 상태를 고정한다
+------------------------------------------------------------------------
+
+[69/120] ID: U3-09 | 풀: unit | 도메인: D3 | 주제: 19 명명 규칙 | 태그: 이름 검증 적용 | 단일선택
+Q (EN): Misnamed assets keep entering the library and breaking automation scripts. What automated step catches them early?
+  A. Renaming assets by hand in weekly reviews
+  B. Name validation against the agreed convention
+  C. Letting scripts guess intended asset names
+  D. Hiding misnamed assets from library listings
+정답: B
+해설: 이름 검증은 규칙에 맞는지 자동으로 검사한다.
+문제 (KO): 이름 틀린 에셋이 계속 라이브러리에 들어가 자동화 스크립트를 깨뜨린다. 일찍 잡는 자동 단계는?
+  A. 주간 검토 때 손으로 이름을 고친다
+  B. 합의된 규칙으로 이름을 자동 검사한다
+  C. 스크립트가 의도한 이름을 추측하게 한다
+  D. 이름 틀린 에셋을 목록에서 숨긴다
+------------------------------------------------------------------------
+
+[70/120] ID: U3-10 | 풀: unit | 도메인: D3 | 주제: 24 병목에 맞는 기능 선택 | 태그: 로드 성능 진단 | 단일선택
+Q (EN): Artists wait ten minutes for a stage to become usable, though rendering is fast once open. Which measure suffers?
+  A. Preview fidelity versus the final render
+  B. Round-trip fidelity between authoring tools
+  C. Texture memory from scene image assets
+  D. Load performance: how quickly stages open
+정답: D
+해설: 로드 성능은 스테이지가 열려 사용 가능해지는 속도이다.
+문제 (KO): 열리고 나면 렌더링은 빠른데 스테이지가 사용 가능해지기까지 10분을 기다린다. 나빠진 지표는?
+  A. 최종 결과와 비교한 미리보기 충실도이다
+  B. 제작 도구 사이의 왕복 충실도이다
+  C. 장면 이미지 에셋의 텍스처 메모리이다
+  D. 스테이지가 열리는 속도인 로드 성능이다
+------------------------------------------------------------------------
+
+[71/120] ID: U3-11 | 풀: unit | 도메인: D3 | 주제: 23 에셋 가이드라인 | 태그: 에셋 가이드라인 적용 | 단일선택
+Q (EN): Assets from many teams must compose cleanly in shared scenes without cleanup passes. What must creators follow?
+  A. Personal naming styles for each asset file
+  B. Render presets shared by every shot team
+  C. Folder structures for archiving old assets
+  D. Asset guidelines for clean composition
+정답: D
+해설: 에셋 가이드라인은 콘텐츠가 문제없이 합성되도록 따르는 규칙이다.
+문제 (KO): 여러 팀 에셋이 정리 과정 없이 공유 장면에 잘 합쳐져야 한다. 제작자가 따라야 하는 것은?
+  A. 에셋 파일마다 개인 이름 스타일이다
+  B. 모든 샷 팀이 공유하는 렌더 프리셋이다
+  C. 옛 에셋을 보관하는 폴더 구조이다
+  D. 깨끗한 합성을 위한 에셋 가이드라인이다
+------------------------------------------------------------------------
+
+[72/120] ID: U3-12 | 풀: unit | 도메인: D3 | 주제: 19 명명 규칙 | 태그: 의미 있는 이름 적용 | 단일선택
+Q (EN): /World/Thing3 confuses new artists while /World/HeroRobot is immediately clear. What does the second name provide?
+  A. A shorter path that loads the stage faster
+  B. A semantic name saying what it represents
+  C. A stronger opinion in composition order
+  D. A variant alternative for robot looks
+정답: B
+해설: 의미 있는 이름은 요소가 무엇을 나타내는지 알려준다.
+문제 (KO): /World/Thing3는 새 아티스트를 혼란스럽게 하지만 /World/HeroRobot은 바로 명확하다. 두 번째 이름이 주는 것은?
+  A. 스테이지를 빨리 여는 짧은 경로이다
+  B. 무엇을 나타내는지 알려주는 이름이다
+  C. 합성 강도에서 더 강한 쪽 의견이다
+  D. 로봇 룩을 위한 variant 대안이다
+------------------------------------------------------------------------
+
+[73/120] ID: U3-13 | 풀: unit | 도메인: D3 | 주제: 21 커스텀 프로퍼티와 커스텀 스키마 | 태그: 커스텀 프로퍼티 적용 | 단일선택
+Q (EN): A robot needs grip-force data that standard schemas do not define, stored on the prim itself. What is added?
+  A. A custom property beyond standard schemas
+  B. A typed schema defining the robot's type
+  C. A relationship pointing at the gripper prim
+  D. Stage metadata declaring scene-wide setup
+정답: A
+해설: 커스텀 프로퍼티는 표준에 없는 사용자 정의 프로퍼티이다.
+문제 (KO): 로봇에 표준 스키마가 정하지 않은 파지력 데이터를 프림 자체에 저장해야 한다. 더하는 것은 무엇인가?
+  A. 표준 스키마를 넘어선 커스텀 프로퍼티이다
+  B. 로봇 타입을 정의하는 typed 스키마이다
+  C. 그리퍼 프림을 경로로 가리키는 관계이다
+  D. 장면 전체 설정을 선언하는 메타데이터이다
+------------------------------------------------------------------------
+
+[74/120] ID: U3-14 | 풀: unit | 도메인: D3 | 주제: 17 서브레이어 기반 워크스트림 | 태그: 편집 대상 진단 | 단일선택
+Q (EN): New opinions keep landing in the layout layer instead of lighting, though the artist edits lamps. What must change?
+  A. The edit target, pointing at the lighting layer
+  B. The variant selection authored on lamp prims
+  C. Load rules for the shot's heavy payloads
+  D. Naming rules for department layer files
+정답: A
+해설: 새 의견이 작성될 대상이 편집 대상이다.
+문제 (KO): 아티스트가 램프를 편집하는데 새 의견이 라이팅이 아닌 레이아웃 레이어에 계속 들어간다. 바꿔야 하는 것은?
+  A. 라이팅 레이어를 가리키는 편집 대상이다
+  B. 램프에 작성해 둔 variant 선택이다
+  C. 샷의 무거운 payload 로드 규칙이다
+  D. 부서 파일 이름을 정하는 명명 규칙이다
+------------------------------------------------------------------------
+
+[75/120] ID: U3-15 | 풀: unit | 도메인: D3 | 주제: 22 의존성과 인계 | 태그: 의존성 그래프 적용 | 단일선택
+Q (EN): Before changing a material library, a lead checks every asset and layer that depends on it. What map does she consult?
+  A. Nested prims forming the scene hierarchy
+  B. A workflow diagram of teams and handoffs
+  C. A schedule of which team works each day
+  D. A graph of dependencies among assets/layers
+정답: D
+해설: 의존성 그래프는 에셋·레이어 의존 관계를 보여주는 지도이다.
+문제 (KO): 재질 라이브러리를 바꾸기 전에 리드가 그것에 의존하는 모든 에셋과 레이어를 확인한다. 참고하는 지도는?
+  A. 중첩 프림이 이루는 장면 계층이다
+  B. 팀과 인계의 워크플로 다이어그램이다
+  C. 어느 팀이 어느 날 일하는지 일정표이다
+  D. 에셋·레이어 사이 의존성 그래프이다
+------------------------------------------------------------------------
+
+[76/120] ID: U3-16 | 풀: unit | 도메인: D3 | 주제: 22 의존성과 인계 | 태그: 누락 참조 진단 | 단일선택
+Q (EN): A shot opens with an empty robot and a warning its reference target cannot be found. What is this problem?
+  A. A missing reference with unresolved target
+  B. An unloaded payload awaiting load rules
+  C. An inactive prim excluding its children
+  D. A variant fallback applying default look
+정답: A
+해설: 파일·경로가 해석되지 않는 참조가 누락 참조이다.
+문제 (KO): 샷을 열면 로봇이 비어 있고 참조 대상을 찾을 수 없다는 경고가 뜬다. 이 문제는 무엇인가?
+  A. 참조 대상을 찾지 못하는 누락 참조이다
+  B. 로드 규칙 적용을 기다리는 미로드 상태이다
+  C. 자식을 제외하는 비활성 프림이다
+  D. 기본 룩을 적용하는 폴백 설정이다
+------------------------------------------------------------------------
+
+[77/120] ID: U3-17 | 풀: unit | 도메인: D3 | 주제: 18 워크플로 다이어그램 | 태그: 워크플로 다이어그램 적용 | 단일선택
+Q (EN): A new pipeline lead draws how data moves between modeling, rigging, and animation tools. What is she drawing?
+  A. A scene graph hierarchy inside one asset
+  B. A workflow diagram of data flow and teams
+  C. A dependency graph of layers and assets
+  D. Layers ordered by the strength of opinions
+정답: B
+해설: 워크플로 다이어그램은 도구·팀 사이 데이터 흐름을 보여준다.
+문제 (KO): 새 파이프라인 리드가 모델링·리깅·애니메이션 도구 사이 데이터 이동을 그린다. 무엇을 그리는가?
+  A. 에셋 하나의 장면 그래프 계층이다
+  B. 흐름을 그린 워크플로 다이어그램이다
+  C. 레이어와 에셋의 의존성 그래프이다
+  D. 의견 강도 순서로 쌓인 레이어 스택이다
+------------------------------------------------------------------------
+
+[78/120] ID: U3-18 | 풀: unit | 도메인: D3 | 주제: 18 워크플로 다이어그램 | 태그: 파이프라인 단계 적용 | 단일선택
+Q (EN): A diagram box takes approved assets in and emits versioned layers out, with both sides defined. What does the box represent?
+  A. A pipeline stage with defined inputs/outputs
+  B. A prim whose children compose into scenes
+  C. A metadata dictionary attached to a layer
+  D. A plug-in that receives data for rendering
+정답: A
+해설: 입출력이 정의된 워크플로 단계가 파이프라인 단계이다.
+문제 (KO): 다이어그램 상자가 승인 에셋을 받아 버전 레이어를 내보내고 양쪽이 정의돼 있다. 상자는 무엇을 나타내는가?
+  A. 입출력이 정의된 파이프라인 단계이다
+  B. 자식까지 장면으로 합성되는 프림이다
+  C. 레이어에 붙인 메타데이터 딕셔너리이다
+  D. 렌더링 데이터를 받는 플러그인이다
+------------------------------------------------------------------------
+
+[79/120] ID: U3-19 | 풀: unit | 도메인: D3 | 주제: 21 커스텀 프로퍼티와 커스텀 스키마 | 태그: 조합·스키마 확장 판단 | 단일선택
+Q (EN): Robotics data must be added while other tools still read standard scene data. What is the soundest approach?
+  A. Replace standard data with a private binary blob
+  B. Hide robotics data inside prim scene names
+  C. Extend the schema keeping standard data intact
+  D. Store data only in one artist's local notes
+정답: C
+해설: 스키마 확장은 표준 데이터를 유지하며 새 정의를 더한다.
+문제 (KO): 다른 도구가 표준 장면 데이터를 읽는 동안 로봇 데이터를 더해야 한다. 가장 타당한 방식은?
+  A. 표준 데이터를 비공개 바이너리로 교체한다
+  B. 로봇 데이터를 프림 이름 안에 숨긴다
+  C. 표준 데이터는 유지하며 스키마를 넓힌다
+  D. 아티스트 한 명의 로컬 메모에만 둔다
+------------------------------------------------------------------------
+
+[80/120] ID: U3-20 | 풀: unit | 도메인: D3 | 주제: 19 명명 규칙 | 태그: 명명 규칙 적용 | 단일선택
+Q (EN): A new studio wants prim, asset, and file names consistent across every team from day one. What should they agree first?
+  A. Automatic validation running after publishing
+  B. Predictable paths tools use to find content
+  C. A naming convention everyone follows consistently
+  D. Meaningful names invented per artist taste
+정답: C
+해설: 명명 규칙은 이름을 일관되게 짓는 합의된 규칙이다.
+문제 (KO): 새 스튜디오가 첫날부터 모든 팀의 프림·에셋·파일 이름을 일관되게 하려 한다. 먼저 합의할 것은?
+  A. 발행 뒤 실행되는 자동 이름 검증이다
+  B. 도구가 콘텐츠를 찾는 예측 가능한 경로이다
+  C. 모두가 일관되게 따르는 명명 규칙이다
+  D. 아티스트 취향대로 짓는 의미 있는 이름이다
+------------------------------------------------------------------------
+
+[81/120] ID: U3-21 | 풀: unit | 도메인: D3 | 주제: 17 서브레이어 기반 워크스트림 | 태그: 워크스트림 적용 | 단일선택
+Q (EN): Each department works around its own layer and publishes into the shot stack. What is each department's flow called?
+  A. A handoff point between pipeline teams
+  B. A workstream organized around its layer
+  C. A bottleneck slowing the whole workflow
+  D. A validation gate before scene handoff
+정답: B
+해설: 워크스트림은 팀이 자기 레이어를 중심으로 진행하는 작업 흐름이다.
+문제 (KO): 각 부서가 자기 레이어를 중심으로 작업해 샷 스택에 발행한다. 각 부서의 흐름을 무엇이라 부르는가?
+  A. 파이프라인 팀 사이의 인계 지점이다
+  B. 자기 레이어를 중심으로 한 워크스트림이다
+  C. 전체 워크플로를 느리게 하는 병목이다
+  D. 장면 인계 전에 거치는 검증 게이트이다
+------------------------------------------------------------------------
+
+[82/120] ID: U3-22 | 풀: unit | 도메인: D3 | 주제: 23 에셋 가이드라인 | 태그: 에셋 인터페이스 적용 | 단일선택
+Q (EN): Shots reference a robot by a stable prim structure that must not change between revisions. What is that structure?
+  A. The robot tool's user interface layout
+  B. A relationship linking robot to material
+  C. The asset interface other scenes rely on
+  D. The file format the robot was saved in
+정답: C
+해설: 에셋 인터페이스는 참조 기준이 되는 안정적인 프림 구조이다.
+문제 (KO): 샷이 개정 사이 바뀌면 안 되는 안정적인 프림 구조로 로봇을 참조한다. 그 구조는 무엇인가?
+  A. 로봇 도구의 사용자 인터페이스 배치이다
+  B. 로봇과 재질을 경로로 잇는 관계이다
+  C. 기준으로 삼는 에셋 인터페이스이다
+  D. 로봇 에셋이 저장된 파일의 포맷이다
+------------------------------------------------------------------------
+
+[83/120] ID: U3-23 | 풀: unit | 도메인: D3 | 주제: 21 커스텀 프로퍼티와 커스텀 스키마 | 태그: 네임스페이스 적용 | 단일선택
+Q (EN): Two teams both add a 'mass' property to one robot prim and the values collide. What naming approach prevents this?
+  A. Give both properties the same plain name
+  B. Prefix names by namespace, like robot:mass
+  C. Store both values in one shared layer file
+  D. Rename the robot prim once for each team
+정답: B
+해설: 네임스페이스 프로퍼티는 접두사로 이름 충돌을 피한다.
+문제 (KO): 두 팀이 로봇 프림 하나에 'mass' 프로퍼티를 넣어 값이 충돌한다. 이를 막는 이름 방식은?
+  A. 두 프로퍼티에 같은 단순 이름을 준다
+  B. 접두사를 붙여 이름을 구분한다
+  C. 두 값을 공유 파일 하나에 함께 저장한다
+  D. 팀마다 로봇 프림 이름을 따로 바꾼다
+------------------------------------------------------------------------
+
+[84/120] ID: U3-24 | 풀: unit | 도메인: D3 | 주제: 21 커스텀 프로퍼티와 커스텀 스키마 | 태그: 커스텀 스키마 적용 | 단일선택
+Q (EN): A project defines its own schema for robotics scene data that standard schemas lack. What has the project created?
+  A. A naming convention for robot prims/files
+  B. A variant set of switchable robot looks
+  C. A custom schema for domain-specific data
+  D. A strength order for competing opinions
+정답: C
+해설: 커스텀 스키마는 프로젝트가 정의한 도메인 스키마이다.
+문제 (KO): 프로젝트가 표준 스키마에 없는 로봇 장면 데이터용 자체 스키마를 정의한다. 프로젝트가 만든 것은?
+  A. 로봇 프림·파일을 위한 명명 규칙이다
+  B. 전환 가능한 로봇 룩 대안 집합이다
+  C. 도메인 데이터를 위한 커스텀 스키마이다
+  D. 경합하는 의견을 위한 강도 순서이다
+------------------------------------------------------------------------
+
+[85/120] ID: U3-25 | 풀: unit | 도메인: D3 | 주제: 20 버전 관리 | 태그: 버전 고정 적용 | 단일선택
+Q (EN): Final shots must reproduce exactly next month, so references must not float to new revisions. What setup is needed?
+  A. Latest-version references floating forward
+  B. Rollbacks to previous approved revisions
+  C. Version pinning to specific asset versions
+  D. Change logs listing each revision's notes
+정답: C
+해설: 버전 고정은 재현성을 위해 특정 버전에 묶는 것이다.
+문제 (KO): 최종 샷이 다음 달에도 정확히 재현돼야 해 참조가 새 개정본으로 따라가면 안 된다. 필요한 설정은?
+  A. 최신 개정본으로 따라가는 참조이다
+  B. 이전 승인 개정본으로 되돌리는 롤백이다
+  C. 특정 에셋 버전에 고정하는 버전 고정이다
+  D. 개정마다 메모를 적은 변경 이력이다
+------------------------------------------------------------------------
+
+[86/120] ID: U3-26 | 풀: unit | 도메인: D3 | 주제: 23 에셋 가이드라인 | 태그: 에셋 검증 적용 | 단일선택
+Q (EN): Wrong-unit assets keep entering scenes and breaking scale across shots. What step catches them before entry?
+  A. A rollback to the previous asset version
+  B. A variant set switching unit conventions
+  C. A handoff package with review notes
+  D. Asset validation against the guidelines
+정답: D
+해설: 에셋 검증은 들어가기 전 가이드라인 준수를 검사한다.
+문제 (KO): 단위 틀린 에셋이 계속 장면에 들어가 샷 크기를 깨뜨린다. 들어가기 전에 잡는 단계는?
+  A. 이전 에셋 버전으로 되돌리는 롤백이다
+  B. 단위 관례를 전환하는 대안 집합이다
+  C. 리뷰 메모가 첨부된 인계 패키지이다
+  D. 가이드라인 준수 여부를 검사하는 검증이다
+------------------------------------------------------------------------
+
+[87/120] ID: U3-27 | 풀: unit | 도메인: D3 | 주제: 24 병목에 맞는 기능 선택 | 태그: 인스턴싱 적용 | 단일선택
+Q (EN): Ten thousand identical trees exhaust memory as separate geometry copies. What USD feature shares their data?
+  A. Payloads deferring tree content loading
+  B. Variant sets switching tree look options
+  C. Load rules skipping distant tree prims
+  D. Instancing with a shared prototype
+정답: D
+해설: 인스턴싱은 instanceable 프림이 원형을 공유해 메모리를 아낀다.
+문제 (KO): 똑같은 나무 만 그루가 별도 지오메트리 복사본으로 메모리를 다 쓴다. 데이터를 공유하는 USD 기능은?
+  A. 나무 콘텐츠 로딩을 미루는 아크이다
+  B. 나무 룩을 전환하는 대안 집합이다
+  C. 먼 나무 프림을 건너뛰는 로드 규칙이다
+  D. 원형 하나를 공유하는 인스턴싱이다
+------------------------------------------------------------------------
+
+[88/120] ID: U3-28 | 풀: unit | 도메인: D3 | 주제: 24 병목에 맞는 기능 선택 | 태그: 메모리 진단 | 단일선택
+Q (EN): A composed city exhausts RAM before rendering starts, though each asset alone is modest. What must the team reduce?
+  A. Variant sets authored per building prim
+  B. Playback frame rate of the shot timeline
+  C. The composed scene's memory footprint
+  D. Department sublayers in the shot stack
+정답: C
+해설: 메모리 사용량은 합성 장면이 차지하는 전체 메모리이다.
+문제 (KO): 각 에셋은 크지 않은데 합성 도시가 렌더링 전 RAM을 다 쓴다. 팀이 줄여야 하는 것은?
+  A. 건물마다 작성된 variant 집합이다
+  B. 샷 타임라인의 재생 프레임 속도이다
+  C. 합성 장면 전체의 메모리 사용량이다
+  D. 샷 스택 안에 쌓인 부서 서브레이어이다
+------------------------------------------------------------------------
+
+[89/120] ID: U3-29 | 풀: unit | 도메인: D3 | 주제: 18 워크플로 다이어그램 | 태그: 인계 지점 적용 | 단일선택
+Q (EN): Layout finishes every Friday and animation begins Monday from that exact state. What is Friday in workflow terms?
+  A. A variant selection switching layout looks
+  B. A load rule deferring heavy shot content
+  C. A handoff point passing work to animation
+  D. A composition arc bringing in opinions
+정답: C
+해설: 인계 지점은 작업이 다음 팀으로 넘어가는 시점이다.
+문제 (KO): 레이아웃이 매주 금요일 마치고 애니메이션이 월요일 그 상태에서 시작한다. 워크플로 용어로 금요일은 무엇인가?
+  A. 룩을 바꾸는 variant 선택이다
+  B. 무거운 샷 콘텐츠를 미루는 로드 규칙이다
+  C. 작업을 애니메이션에 넘기는 인계 지점이다
+  D. 의견을 프림으로 가져오는 아크이다
+------------------------------------------------------------------------
+
+[90/120] ID: U3-30 | 풀: unit | 도메인: D3 | 주제: 17 서브레이어 기반 워크스트림 | 태그: 레이어 소유권 적용 | 단일선택
+Q (EN): Each shot layer is assigned to the department responsible for its opinions, ending overwrite fights. What principle is this?
+  A. Letting the last editor own every layer
+  B. Locking layers so nobody authors opinions
+  C. Copying layers to every department folder
+  D. Layer ownership by the responsible team
+정답: D
+해설: 레이어 소유권은 각 레이어를 책임 팀에 맡기는 것이다.
+문제 (KO): 각 샷 레이어가 의견 책임 부서에 맡겨져 덮어쓰기 다툼이 끝난다. 이 원칙은 무엇인가?
+  A. 마지막 편집자가 모든 레이어를 맡는다
+  B. 아무도 의견을 못 쓰게 레이어를 잠근다
+  C. 레이어를 모든 부서 폴더에 복사한다
+  D. 책임 팀에 맡기는 레이어 소유권이다
+------------------------------------------------------------------------
+
+[91/120] ID: U4-01 | 풀: unit | 도메인: D4 | 주제: 29 상호운용성과 대규모 장면 | 태그: 조합·대규모 장면과 payload | 복수선택
+Q (EN): A city scene with millions of prims stays workable because heavy interiors load only when needed. Which two statements are correct? (Select two.)
+  A. Composition features keep huge scenes manageable
+  B. Scene scale is measured only by disk file size
+  C. Payloads must always load with the stage
+  D. Deferred loading helps large-scene scalability
+정답: A, D
+해설: 대규모 장면 확장성은 합성 기능으로 거대한 장면을 다루는 것이고 payload 지연 로딩이 돕는다.
+문제 (KO): 프림 수백만 개의 도시 장면이 무거운 내부를 필요할 때만 로드해 작업 가능하게 유지된다. 옳은 설명을 2개 고르시오.
+  A. 합성 기능이 거대한 장면을 다룰 수 있게 한다
+  B. 규모는 디스크 파일 크기로만 잰다
+  C. payload는 항상 함께 로드돼야 한다
+  D. 지연 로딩이 대규모 장면 확장성을 돕는다
+------------------------------------------------------------------------
+
+[92/120] ID: U4-02 | 풀: unit | 도메인: D4 | 주제: 26 Hydra와 렌더러 통합 | 태그: 조합·Hydra 구성요소 | 복수선택
+Q (EN): A renderer receives scene data through Hydra while another component supplies that data. Which two statements are correct? (Select two.)
+  A. Hydra is itself the final rendering engine
+  B. A render delegate receives data for a renderer
+  C. Scene delegates draw final pixels themselves
+  D. A scene delegate provides data for rendering
+정답: B, D
+해설: 렌더 델리게이트는 렌더러가 데이터를 받는 플러그인, 씬 델리게이트는 데이터를 제공하는 구성요소이다.
+문제 (KO): 렌더러가 Hydra를 통해 장면 데이터를 받고 다른 구성요소가 그 데이터를 제공한다. 옳은 설명을 2개 고르시오.
+  A. Hydra 자체가 최종 렌더링 엔진이다
+  B. 렌더 델리게이트가 렌더러용 데이터를 받는다
+  C. 씬 델리게이트가 최종 픽셀을 직접 그린다
+  D. 씬 델리게이트가 렌더링용 데이터를 제공한다
+------------------------------------------------------------------------
+
+[93/120] ID: U4-03 | 풀: unit | 도메인: D4 | 주제: 29 상호운용성과 대규모 장면 | 태그: 조합·장면 규모와 복잡도 | 복수선택
+Q (EN): Two scenes share file size, but one has ten times the prims, assets, and daily changes. Which two statements are correct? (Select two.)
+  A. Both scenes have identical scale by file size
+  B. Prim and asset counts describe scene scale
+  C. Change frequency adds to scene complexity
+  D. Scale ignores team and asset counts entirely
+정답: B, C
+해설: 장면 규모는 프림·에셋 기준 크기와 복잡도이며 변경 빈도도 포함된다.
+문제 (KO): 두 장면 파일 크기는 같지만 하나는 프림·에셋·일일 변경이 열 배 많다. 옳은 설명을 2개 고르시오.
+  A. 파일 크기상 두 장면 규모는 동일하다
+  B. 프림·에셋 수가 장면 규모를 나타낸다
+  C. 변경 빈도가 장면 복잡도를 더한다
+  D. 규모는 팀·에셋 수를 전혀 보지 않는다
+------------------------------------------------------------------------
+
+[94/120] ID: U4-04 | 풀: unit | 도메인: D4 | 주제: 30 AOUSD와 도입 결정 | 태그: 생태계 성숙도 판단 | 단일선택
+Q (EN): Before adopting USD, a studio checks how many tools, libraries, and hires actually support it. What is it assessing?
+  A. Strength order of competing authored opinions
+  B. Ecosystem maturity across tools and talent
+  C. Preview fidelity of interactive viewport display
+  D. Load performance of its largest composed scene
+정답: B
+해설: 생태계 성숙도는 도구·라이브러리·인력의 실제 지원 정도이다.
+문제 (KO): USD 도입 전 스튜디오가 도구·라이브러리·인력 중 실제로 지원하는 정도를 확인한다. 무엇을 평가하는가?
+  A. 경합하는 작성 의견의 강도 순서이다
+  B. 도구와 인력 전반의 생태계 성숙도이다
+  C. 뷰포트 미리보기의 충실도이다
+  D. 가장 큰 합성 장면의 로드 성능이다
+------------------------------------------------------------------------
+
+[95/120] ID: U4-05 | 풀: unit | 도메인: D4 | 주제: 26 Hydra와 렌더러 통합 | 태그: 씬 델리게이트 적용 | 단일선택
+Q (EN): A renderer gets prims and attributes through Hydra without reading USD layers directly. Which component supplies the data?
+  A. The scene delegate providing rendering data
+  B. The render delegate drawing final pixels
+  C. The resolver that finds asset file locations
+  D. The stack settling which opinions win
+정답: A
+해설: 씬 델리게이트는 렌더링용 장면 데이터를 제공한다.
+문제 (KO): 렌더러가 USD 레이어를 직접 읽지 않고 Hydra로 프림과 속성을 받는다. 데이터를 제공하는 구성요소는?
+  A. 렌더링 데이터를 제공하는 씬 델리게이트이다
+  B. 최종 픽셀을 그리는 렌더 델리게이트이다
+  C. 에셋 파일 위치를 찾아 주는 리졸버이다
+  D. 의견 강도를 정하는 레이어 스택이다
+------------------------------------------------------------------------
+
+[96/120] ID: U4-06 | 풀: unit | 도메인: D4 | 주제: 27 대화형 vs 오프라인 시각화 | 태그: 미리보기 충실도 진단 | 단일선택
+Q (EN): Lighting decisions keep misleading artists because the viewport looks unlike the final render. Which quality is too low?
+  A. Load performance when the stage opens process
+  B. Fidelity of data exported and re-imported
+  C. Closeness of preview to the final image
+  D. Path consistency for scene searching tools
+정답: C
+해설: 미리보기 충실도는 대화형 보기가 최종 렌더와 얼마나 가까운지이다.
+문제 (KO): 뷰포트가 최종 렌더와 달라 라이팅 판단이 계속 빗나간다. 너무 낮은 품질은 무엇인가?
+  A. 스테이지가 열리는 속도의 성능이다
+  B. 제작 도구 사이 왕복 충실도이다
+  C. 최종과 비교한 미리보기 충실도이다
+  D. 도구가 찾기 쉬운 경로 일관성이다
+------------------------------------------------------------------------
+
+[97/120] ID: U4-07 | 풀: unit | 도메인: D4 | 주제: 28 도구 호환성 평가 | 태그: 지원 수준 판단 | 단일선택
+Q (EN): Tool A opens .usd files but ignores composition; Tool B reads, writes, and composes fully. How do they compare?
+  A. Both support USD equally since files open
+  B. Tool A wins because it opens files faster
+  C. Tool B loses because composition is complex
+  D. Their implemented support depth differs
+정답: D
+해설: 포맷 지원 수준은 실제로 구현한 기능의 깊이이다.
+문제 (KO): 도구 A는 .usd를 열지만 합성을 무시하고 도구 B는 읽고 쓰고 합성까지 한다. 어떻게 비교하는가?
+  A. 파일이 열리니 USD 지원이 동등하다
+  B. 파일을 빨리 여는 도구 A가 이긴다
+  C. 합성이 복잡하니 도구 B가 진다
+  D. 구현된 지원 깊이가 서로 다르다
+------------------------------------------------------------------------
+
+[98/120] ID: U4-08 | 풀: unit | 도메인: D4 | 주제: 30 AOUSD와 도입 결정 | 태그: 도입 사례 적용 | 단일선택
+Q (EN): A studio documents how USD cut shot setup time to justify adoption to leadership. What is that document?
+  A. An adoption case for adopting USD
+  B. A dependency graph of assets/layers
+  C. A naming convention for prims/files
+  D. A validation gate before handoff
+정답: A
+해설: 도입 사례는 도입 이유를 보여주는 구체적 사례이다.
+문제 (KO): 스튜디오가 경영진에게 도입을 정당화하려고 USD가 샷 설정 시간을 줄인 과정을 문서화한다. 그 문서는?
+  A. USD 도입 이유를 보여주는 도입 사례이다
+  B. 에셋·레이어의 의존성 그래프이다
+  C. 프림·파일을 위한 명명 규칙이다
+  D. 인계 전에 거치는 검증 게이트이다
+------------------------------------------------------------------------
+
+[99/120] ID: U4-09 | 풀: unit | 도메인: D4 | 주제: 28 도구 호환성 평가 | 태그: 도구 호환성 판단 | 단일선택
+Q (EN): A vendor claims USD support, so a studio tests reading, writing, and composition depth. What is it really measuring?
+  A. Whether the interface matches studio branding
+  B. How quickly the final images render out
+  C. Whether the tool runs on their OS version
+  D. How completely the tool handles USD data
+정답: D
+해설: 도구 호환성은 읽고 쓰고 합성하는 완전함이다.
+문제 (KO): 벤더가 USD 지원을 주장해 스튜디오가 읽기·쓰기·합성 깊이를 시험한다. 실제로 재는 것은 무엇인가?
+  A. 인터페이스가 스튜디오 브랜드와 맞는지이다
+  B. 최종 이미지가 얼마나 빨리 렌더링되는지이다
+  C. 도구가 운영체제 버전에서 실행되는지이다
+  D. 도구가 USD 데이터를 얼마나 완전하게 다루는지이다
+------------------------------------------------------------------------
+
+[100/120] ID: U4-10 | 풀: unit | 도메인: D4 | 주제: 29 상호운용성과 대규모 장면 | 태그: 디지털 트윈 적용 | 단일선택
+Q (EN): A factory replica updates continuously from sensor data on real machines. What system is this?
+  A. A variant set switching factory layouts
+  B. A payload deferring heavy content load
+  C. A digital twin synced with physical data
+  D. A handoff package between factory teams
+정답: C
+해설: 디지털 트윈은 물리 시스템과 동기화되는 가상 복제본이다.
+문제 (KO): 공장 복제본이 실제 기계 센서 데이터로 계속 업데이트된다. 이 시스템은 무엇인가?
+  A. 공장 배치를 바꾸는 대안 집합이다
+  B. 무거운 콘텐츠 로딩을 미루는 아크이다
+  C. 물리 데이터와 동기화되는 디지털 트윈이다
+  D. 공장 팀 사이에 넘기는 인계 패키지이다
+------------------------------------------------------------------------
+
+[101/120] ID: U4-11 | 풀: unit | 도메인: D4 | 주제: 27 대화형 vs 오프라인 시각화 | 태그: 단일 원본 장면 적용 | 단일선택
+Q (EN): Separate preview and final scenes keep drifting apart and causing mismatched reviews. What principle fixes the drift?
+  A. Export images from both and compare them
+  B. Freeze preview scenes at approved versions
+  C. Rename prims to share naming rules only
+  D. One composed scene for preview and final
+정답: D
+해설: 단일 원본 장면은 미리보기와 최종 출력이 함께 쓰는 하나의 합성 장면이다.
+문제 (KO): 미리보기용과 최종용 장면이 따로 있어 계속 어긋나 리뷰가 맞지 않는다. 어긋남을 고치는 원칙은?
+  A. 둘에서 이미지를 내보내 비교한다
+  B. 미리보기 장면을 승인본에 고정한다
+  C. 이름 규칙만 공유하게 프림 이름을 바꾼다
+  D. 미리보기와 최종에 합성 장면 하나를 쓴다
+------------------------------------------------------------------------
+
+[102/120] ID: U4-12 | 풀: unit | 도메인: D4 | 주제: 27 대화형 vs 오프라인 시각화 | 태그: 오프라인 렌더링 판단 | 단일선택
+Q (EN): Final frames render overnight without real-time limits to maximize quality. What kind of rendering is this?
+  A. Interactive visualization in the viewport
+  B. Deferred loading of heavy scene content
+  C. Offline rendering without time constraints
+  D. Variant switching between look options
+정답: C
+해설: 오프라인 렌더링은 실시간 제약 없이 계산하는 고품질 렌더링이다.
+문제 (KO): 최종 프레임이 품질을 높이려 실시간 제한 없이 밤새 렌더링된다. 어떤 렌더링인가?
+  A. 뷰포트에서의 대화형 시각화이다
+  B. 무거운 장면 콘텐츠의 지연 로딩이다
+  C. 시간 제약 없는 오프라인 렌더링이다
+  D. 룩 옵션 사이의 variant 전환이다
+------------------------------------------------------------------------
+
+[103/120] ID: U4-13 | 풀: unit | 도메인: D4 | 주제: 25 이해관계자에게 가치 설명하기 | 태그: 이해관계자 혜택 적용 | 단일선택
+Q (EN): An executive asks what USD adoption returns, in business terms rather than arc names. Which answer fits?
+  A. Cost, schedule, or quality improvements
+  B. More composition arcs in every scene
+  C. Stronger local opinions in strength order
+  D. A single file format standardized internally
+정답: A
+해설: 이해관계자 혜택은 비용·일정·품질 개선으로 표현된다.
+문제 (KO): 경영진이 아크 이름이 아닌 비즈니스 언어로 USD 도입 효과를 묻는다. 맞는 답은?
+  A. 비용·일정·품질의 개선이다
+  B. 모든 장면에 합성 아크가 더 많아진다
+  C. 강도 순서에서 로컬 의견이 강해진다
+  D. 내부 표준 파일 포맷 하나로 통일된다
+------------------------------------------------------------------------
+
+[104/120] ID: U4-14 | 풀: unit | 도메인: D4 | 주제: 28 도구 호환성 평가 | 태그: 왕복 충실도 진단 | 단일선택
+Q (EN): Data exported to another tool and re-imported loses material bindings. Which quality failed the test?
+  A. Preview fidelity versus final rendering
+  B. Load performance of stage opening
+  C. Round-trip fidelity of export/re-import
+  D. Scene scale counted in prims/assets
+정답: C
+해설: 왕복 충실도는 내보내고 다시 가져올 때 데이터가 남는 정도이다.
+문제 (KO): 다른 도구로 내보냈다 다시 가져온 데이터에서 재질 바인딩이 사라진다. 시험에 실패한 품질은?
+  A. 최종 렌더링과 비교한 미리보기 충실도이다
+  B. 스테이지가 열리는 로드 성능이다
+  C. 내보내기·재가져오기의 왕복 충실도이다
+  D. 프림과 에셋으로 본 장면 규모이다
+------------------------------------------------------------------------
+
+[105/120] ID: U4-15 | 풀: unit | 도메인: D4 | 주제: 26 Hydra와 렌더러 통합 | 태그: 렌더 델리게이트 적용 | 단일선택
+Q (EN): A specific renderer receives Hydra scene data through its own plug-in. What is that plug-in called?
+  A. A scene delegate providing rendering data
+  B. A render delegate for that renderer
+  C. An asset resolver locating scene files
+  D. A layer stack resolving opinion strength
+정답: B
+해설: 렌더 델리게이트는 렌더러가 데이터를 받는 Hydra 플러그인이다.
+문제 (KO): 특정 렌더러가 자체 플러그인으로 Hydra 장면 데이터를 받는다. 그 플러그인을 무엇이라 부르는가?
+  A. 데이터를 제공하는 씬 델리게이트이다
+  B. 그 렌더러를 위한 렌더 델리게이트이다
+  C. 장면 파일 위치를 찾는 리졸버이다
+  D. 강도 순서를 정하는 레이어 스택이다
+------------------------------------------------------------------------
+
+[106/120] ID: U4-16 | 풀: unit | 도메인: D4 | 주제: 28 도구 호환성 평가 | 태그: 플러그인 지원 적용 | 단일선택
+Q (EN): A DCC tool gains USD composition only through an add-on module. What does that demonstrate about the tool?
+  A. Vendor neutrality from open specifications
+  B. A missing reference with unresolved path
+  C. A fallback applying the configured default
+  D. Plug-in support extending USD abilities
+정답: D
+해설: 플러그인 지원은 추가 모듈로 지원 범위를 넓히는 것이다.
+문제 (KO): DCC 도구가 추가 모듈을 통해서만 USD 합성을 얻는다. 도구에 대해 보여주는 것은?
+  A. 공개 명세에서 오는 벤더 중립성이다
+  B. 참조 대상이 해석되지 않는 누락 참조이다
+  C. 기본 룩 적용을 위한 폴백 설정이다
+  D. USD 능력을 넓히는 플러그인 지원이다
+------------------------------------------------------------------------
+
+[107/120] ID: U4-17 | 풀: unit | 도메인: D4 | 주제: 25 이해관계자에게 가치 설명하기 | 태그: 병렬 협업 적용 | 단일선택
+Q (EN): Layout, animation, and lighting work on one scene simultaneously without overwriting each other. What benefit is this?
+  A. Teams taking turns on one shared file
+  B. Parallel collaboration on one scene safely
+  C. Rendering one scene on many machines
+  D. Copying scenes into private team versions
+정답: B
+해설: 병렬 협업은 여러 팀이 한 장면에서 동시에 안전하게 작업하는 것이다.
+문제 (KO): 레이아웃·애니메이션·라이팅이 서로 덮어쓰지 않고 한 장면에서 동시에 작업한다. 이 이점은 무엇인가?
+  A. 팀이 공유 파일 하나를 번갈아 쓴다
+  B. 한 장면에서 안전하게 하는 병렬 협업이다
+  C. 장면 하나를 여러 컴퓨터에서 렌더링한다
+  D. 장면을 팀 개인 버전으로 복사한다
+------------------------------------------------------------------------
+
+[108/120] ID: U4-18 | 풀: unit | 도메인: D4 | 주제: 25 이해관계자에게 가치 설명하기 | 태그: 벤더 중립성 적용 | 단일선택
+Q (EN): A studio fears lock-in to one vendor's proprietary scene format. Which OpenUSD property addresses that fear?
+  A. Strength ordering of competing opinions
+  B. Vendor neutrality from single-vendor lock-in
+  C. Postponing heavy content until it is needed
+  D. Variant switching between look alternatives
+정답: B
+해설: 벤더 중립성은 특정 벤더 포맷에 종속되지 않는 자유이다.
+문제 (KO): 스튜디오가 한 벤더 독점 장면 포맷에 묶일까 걱정한다. 그 걱정을 다루는 특성은?
+  A. 의견 경합을 가르는 강도 순서이다
+  B. 특정 벤더 종속에서 벗어나는 중립성이다
+  C. 무거운 콘텐츠를 미루는 지연 로딩이다
+  D. 룩 대안 사이의 variant 전환이다
+------------------------------------------------------------------------
+
+[109/120] ID: U4-19 | 풀: unit | 도메인: D4 | 주제: 26 Hydra와 렌더러 통합 | 태그: 뷰포트 렌더링 적용 | 단일선택
+Q (EN): An artist orbits the composed scene interactively in the editor while adjusting lights. What display is this?
+  A. Viewport rendering inside the editor
+  B. Offline rendering computed overnight
+  C. A handoff package for the next team
+  D. A graph mapping how assets depend on layers
+정답: A
+해설: 뷰포트 렌더링은 편집기에서 합성 장면을 대화형으로 보여준다.
+문제 (KO): 아티스트가 조명을 조정하며 편집기에서 합성 장면을 대화형으로 돌려 본다. 이 표시는 무엇인가?
+  A. 편집기 안에서의 뷰포트 렌더링이다
+  B. 밤새 계산하는 오프라인 렌더링이다
+  C. 다음 팀에 넘기는 인계 패키지이다
+  D. 의존 관계를 그린 그래프이다
+------------------------------------------------------------------------
+
+[110/120] ID: U4-20 | 풀: unit | 도메인: D4 | 주제: 25 이해관계자에게 가치 설명하기 | 태그: 재사용 가치 적용 | 단일선택
+Q (EN): A manager asks why referencing one robot across projects saves money. Which business explanation answers?
+  A. References rank below variants in order
+  B. Robot prim paths stay predictable for tools
+  C. Payloads load the robot only when needed
+  D. Reuse avoids rebuilding assets per project
+정답: D
+해설: 에셋 재사용 가치는 재사용으로 아끼는 비용이다.
+문제 (KO): 관리자가 프로젝트 간 로봇 하나 참조가 왜 비용을 아끼는지 묻는다. 맞는 비즈니스 설명은?
+  A. 참조가 강도 순서에서 아래쪽이다
+  B. 로봇 경로가 도구에게 예측 가능하다
+  C. 필요할 때만 로봇을 로드한다
+  D. 재사용하면 다시 만들 필요가 없다
+------------------------------------------------------------------------
+
+[111/120] ID: U4-21 | 풀: unit | 도메인: D4 | 주제: 30 AOUSD와 도입 결정 | 태그: 개방형 표준 판단 | 단일선택
+Q (EN): A specification is developed openly so many vendors can adopt it. What kind of standard is it?
+  A. An open standard for broad industry adoption
+  B. A proprietary format owned by one vendor
+  C. A scene file any artist may freely edit
+  D. A tool plug-in published with source code
+정답: A
+해설: 개방형 표준은 공개적으로 개발되는 명세이다.
+문제 (KO): 명세가 많은 벤더가 도입할 수 있게 공개적으로 개발된다. 어떤 표준인가?
+  A. 폭넓은 산업 도입을 위한 개방형 표준이다
+  B. 한 벤더가 통제하는 독점 포맷이다
+  C. 아티스트 누구나 편집하는 장면 파일이다
+  D. 소스 코드와 공개된 도구 플러그인이다
+------------------------------------------------------------------------
+
+[112/120] ID: U4-22 | 풀: unit | 도메인: D4 | 주제: 29 상호운용성과 대규모 장면 | 태그: 상호운용성 적용 | 단일선택
+Q (EN): A scene moves between two tools keeping its meaning intact throughout the exchange. What property is demonstrated?
+  A. Interoperability without meaning loss
+  B. Scalability of huge scenes via composition
+  C. Digital twin sync with physical systems
+  D. Scale measured by prim counts alone
+정답: A
+해설: 상호운용성은 의미 손실 없이 데이터를 주고받는 것이다.
+문제 (KO): 장면이 의미를 유지한 채 두 도구 사이를 오간다. 보여주는 특성은 무엇인가?
+  A. 의미를 잃지 않는 상호운용성이다
+  B. 합성을 통한 대규모 장면 확장성이다
+  C. 물리 시스템과의 디지털 트윈 동기화이다
+  D. 프림 수만으로 재는 장면 규모이다
+------------------------------------------------------------------------
+
+[113/120] ID: U4-23 | 풀: unit | 도메인: D4 | 주제: 30 AOUSD와 도입 결정 | 태그: AOUSD 판단 | 단일선택
+Q (EN): An industry alliance drives USD standardization and adoption across vendors. Which body is that?
+  A. A single vendor's format working group
+  B. AOUSD, the Alliance for OpenUSD
+  C. A renderer framework for scene engines
+  D. A schema domain for geometry/cameras
+정답: B
+해설: AOUSD는 USD 표준화를 이끄는 산업 연합이다.
+문제 (KO): 산업 연합이 벤더 전반의 USD 표준화와 도입을 이끈다. 그 단체는 무엇인가?
+  A. 한 벤더만의 독점 포맷 작업 그룹이다
+  B. OpenUSD 연합인 AOUSD이다
+  C. 장면 엔진을 위한 렌더러 프레임워크이다
+  D. 지오메트리·카메라 스키마 도메인이다
+------------------------------------------------------------------------
+
+[114/120] ID: U4-24 | 풀: unit | 도메인: D4 | 주제: 27 대화형 vs 오프라인 시각화 | 태그: 대화형 시각화 적용 | 단일선택
+Q (EN): Artists orbit and relight a scene in real time, responding instantly to input. What kind of viewing is this?
+  A. Offline rendering without time limits
+  B. A package bundling scene and textures
+  C. Interactive visualization in real time
+  D. A map of pipeline data flow paths
+정답: C
+해설: 대화형 시각화는 입력에 즉시 반응하는 실시간 보기이다.
+문제 (KO): 아티스트가 입력에 즉시 반응하며 장면을 실시간으로 돌리고 조명을 바꾼다. 어떤 보기인가?
+  A. 시간 제한 없는 오프라인 렌더링이다
+  B. 장면과 텍스처를 묶은 패키지이다
+  C. 실시간으로 반응하는 대화형 시각화이다
+  D. 파이프라인 데이터 흐름 지도이다
+------------------------------------------------------------------------
+
+[115/120] ID: U4-25 | 풀: unit | 도메인: D4 | 주제: 29 상호운용성과 대규모 장면 | 태그: 확장성 적용 | 단일선택
+Q (EN): Composition features keep a huge city scene manageable for many teams. What quality does that demonstrate?
+  A. Scalability for huge composed scenes
+  B. How close the preview is to final output
+  C. Export-import fidelity across the tools
+  D. Freedom from lock-in via open specs
+정답: A
+해설: 대규모 장면 확장성은 합성으로 거대한 장면을 다루는 것이다.
+문제 (KO): 합성 기능이 거대한 도시 장면을 여러 팀이 다룰 수 있게 유지한다. 보여주는 품질은?
+  A. 거대한 장면을 다루는 확장성이다
+  B. 최종 결과에 가까운 미리보기 충실도이다
+  C. 도구 사이를 오가는 왕복 충실도이다
+  D. 개방형 명세로 얻는 벤더 중립성이다
+------------------------------------------------------------------------
+
+[116/120] ID: U4-26 | 풀: unit | 도메인: D4 | 주제: 26 Hydra와 렌더러 통합 | 태그: Hydra 판단 | 단일선택
+Q (EN): One composed scene feeds both a viewport and an offline renderer through a connecting framework. Which framework is that?
+  A. A file format storing scene opinions
+  B. A schema domain for meshes/cameras
+  C. A naming convention for scene prims
+  D. Hydra, connecting scenes to renderers
+정답: D
+해설: Hydra는 USD 장면을 렌더링 엔진에 연결하는 프레임워크이다.
+문제 (KO): 합성 장면 하나가 연결 프레임워크를 통해 뷰포트와 오프라인 렌더러 모두에 공급된다. 그 프레임워크는?
+  A. 장면 의견을 저장하는 파일 포맷이다
+  B. 메시·카메라를 위한 스키마 도메인이다
+  C. 장면 프림 이름을 위한 명명 규칙이다
+  D. 장면과 렌더러를 잇는 Hydra이다
+------------------------------------------------------------------------
+
+[117/120] ID: U4-27 | 풀: unit | 도메인: D4 | 주제: 29 상호운용성과 대규모 장면 | 태그: 장면 규모 판단 | 단일선택
+Q (EN): A scene's prim and asset counts double while file size barely changes. How should its scale be judged?
+  A. By disk file size alone, so unchanged
+  B. By how recently its layers were authored
+  C. By prim/asset counts and complexity
+  D. By strength of its local opinions
+정답: C
+해설: 장면 규모는 프림·에셋 기준 크기와 복잡도이다.
+문제 (KO): 파일 크기는 거의 그대로인데 장면 프림·에셋 수가 두 배가 된다. 규모를 어떻게 판단해야 하는가?
+  A. 디스크 파일 크기만으로 보아 그대로이다
+  B. 레이어가 얼마나 최근에 작성됐는지로 본다
+  C. 프림·에셋 수와 복잡도로 판단한다
+  D. 로컬 의견이 얼마나 강한지로 본다
+------------------------------------------------------------------------
+
+[118/120] ID: U4-28 | 풀: unit | 도메인: D4 | 주제: 30 AOUSD와 도입 결정 | 태그: 도입 로드맵 적용 | 단일선택
+Q (EN): A studio plans USD rollout team by team and tool by tool over three quarters. What is that staged plan called?
+  A. A render delegate for a specific renderer
+  B. An adoption case justifying USD adoption
+  C. The AOUSD alliance driving standardization
+  D. An adoption roadmap for rolling out USD
+정답: D
+해설: 도입 로드맵은 팀·도구에 USD를 단계적으로 도입하는 계획이다.
+문제 (KO): 스튜디오가 세 분기에 걸쳐 팀별·도구별 USD 도입을 계획한다. 그 단계적 계획을 무엇이라 부르는가?
+  A. 특정 렌더러를 위한 렌더 델리게이트이다
+  B. USD 도입을 정당화하는 도입 사례이다
+  C. 표준화를 이끄는 AOUSD 연합이다
+  D. USD를 단계적으로 도입하는 로드맵이다
+------------------------------------------------------------------------
+
+[119/120] ID: U4-29 | 풀: unit | 도메인: D4 | 주제: 26 Hydra와 렌더러 통합 | 태그: 렌더 설정 적용 | 단일선택
+Q (EN): Resolution, camera, and output paths must be recorded inside the scene for render jobs. Where do they belong?
+  A. Custom data attached to every mesh prim
+  B. The shot root layer's file name itself
+  C. RenderSettings prims in the scene
+  D. A variant set switching the scene look
+정답: C
+해설: RenderSettings는 해상도·카메라·출력 설정을 담는 프림이다.
+문제 (KO): 렌더 작업용 해상도·카메라·출력 경로를 장면 안에 기록해야 한다. 어디에 속하는가?
+  A. 모든 메시 프림에 붙인 커스텀 데이터이다
+  B. 루트 레이어 파일 이름 안에 기록한다
+  C. RenderSettings에 담는다
+  D. 룩을 바꾸는 variant set이다
+------------------------------------------------------------------------
+
+[120/120] ID: U4-30 | 풀: unit | 도메인: D4 | 주제: 27 대화형 vs 오프라인 시각화 | 태그: 조합·미리보기 일치도 | 단일선택
+Q (EN): Preview and final output come from one scene, and artists check how closely they agree. What are they measuring?
+  A. Whether separate scenes drifted apart
+  B. Preview-final agreement on one scene
+  C. Resolution stored in render settings
+  D. Offline rendering quality overnight
+정답: B
+해설: 미리보기·최종 일치도는 미리보기와 최종 출력이 얼마나 일치하는지이다.
+문제 (KO): 미리보기와 최종 출력이 장면 하나에서 나오고 아티스트가 얼마나 일치하는지 확인한다. 무엇을 재는가?
+  A. 따로 둔 장면들이 어긋났는지이다
+  B. 한 장면에서 미리보기·최종 일치도이다
+  C. 렌더 설정 안에 저장된 해상도이다
+  D. 밤새 계산한 오프라인 렌더 품질이다
+------------------------------------------------------------------------
