@@ -1,6 +1,6 @@
 OpenUSD Associate 마스터 — 단원별 문항 (Unit pool)
 총 120문항
-기준: 2026-12-16 전면 개편: 정의형 0문항, 전부 상황·적용형, 도메인당 조합형 포함. 같은 단원 안에서 보기 문장 재활용 0건(주제별 풀과도 중복 0건), 문항 수·풀 분리·복수선택 14·정답 위치 분포·보기 길이 비율(공백 제외 영·한 1.30 이하) 유지. 종합 100·최종 60은 무변경.
+기준: 2026-12-16 전면 개편(정의형 0문항, 전부 상황·적용형) + 셋톡 교차검증(피클·GPT) 반영: U1-19 정답 D→A 수정, 풀 간 유사 지문 8쌍(U2-12·U4-08·U4-18·U4-07·U3-10·U4-05·U4-04·U3-16) 다른 상황으로 재작성, U4-06 영문 비문 수정, 소거 쉬운 오답(U1-04·U4-03) 오개념형으로 교체, 상황 얇은 5문항(U1-24·U1-25·U2-28·U4-21·U4-23) 맥락 보강. 보기 문장 재활용 0건(주제별 풀과도 중복 0건), 복수선택 14, 단일선택 정답 분포 A28·B26·C26·D26, 보기 길이 비율(공백 제외 영·한 1.30 이하) 유지. 종합 100·최종 60은 무변경.
 ========================================================================
 
 [1/120] ID: U1-01 | 풀: unit | 도메인: D1 | 주제: 1 Stage·Layer·Prim의 구조 | 태그: 조합·Stage와 메타데이터 | 복수선택
@@ -50,15 +50,15 @@ Q (EN): A robot prim stores mass as a value and links to its target prim by path
 
 [4/120] ID: U1-04 | 풀: unit | 도메인: D1 | 주제: 4 표현된 데이터 vs 실행되는 동작 | 태그: 조합·교환과 실행 | 복수선택
 Q (EN): A model moves from a DCC tool into a simulator, where physics runs on the imported scene. Which two statements are correct? (Select two.)
-  A. The USD file executes the physics by itself
-  B. The simulator only stores opinions in layers
+  A. Both tools must share one live composed stage
+  B. USD itself defines how the physics solver steps
   C. Moving scene data between tools is interchange
   D. The application interprets data and runs physics
 정답: C, D
-해설: 도구 간 데이터 이동은 교환이고, 실행은 데이터를 해석하는 애플리케이션 몫이다.
+해설: 도구 간 장면 데이터 이동은 교환이고, 물리 실행은 데이터를 해석하는 애플리케이션 몫이다. USD는 솔버 계산 방식을 정의하지 않는다.
 문제 (KO): 모델이 DCC 도구에서 시뮬레이터로 넘어가고 그곳에서 가져온 장면에 물리가 실행된다. 옳은 설명을 2개 고르시오.
-  A. USD 파일이 스스로 물리를 실행한다
-  B. 시뮬레이터는 레이어에 의견만 저장한다
+  A. 두 도구가 합성 스테이지를 실시간 공유한다
+  B. USD 자체가 물리 솔버의 계산 방식을 정의한다
   C. 도구 간 장면 데이터 이동이 바로 교환이다
   D. 앱이 데이터를 해석해 물리를 실행한다
 ------------------------------------------------------------------------
@@ -279,7 +279,7 @@ Q (EN): An asset prim carries author, version note, and purpose information that
   B. Animated values evaluated at a time code
   C. Opinions competing in the strength order
   D. Relationships pointing to other scene prims
-정답: D
+정답: A
 해설: 프림에 붙는 추가 정보가 메타데이터이다.
 문제 (KO): 에셋 프림에 장면 데이터 자체가 아닌 작성자·버전 메모·목적 정보가 붙어 있다. 어떤 정보인가?
   A. 추가 맥락으로 붙인 메타데이터이다
@@ -349,14 +349,14 @@ Q (EN): A joint angle is keyed only at time code 24, and evaluating there return
 ------------------------------------------------------------------------
 
 [24/120] ID: U1-24 | 풀: unit | 도메인: D1 | 주제: 5 스키마(Schema) | 태그: Typed 스키마 판단 | 단일선택
-Q (EN): A prim's type itself is Mesh, defining what the prim is before any extra properties are added. Which schema kind defines it?
+Q (EN): A modeler creates a prim typed as Mesh, then later attaches collision behavior through apiSchemas. Which schema kind makes the prim a Mesh in the first place?
   A. A typed schema that defines what a prim is
   B. An applied schema listed in apiSchemas entries
   C. A custom schema defined by one project team
   D. A variant set offering switchable alternatives
 정답: A
-해설: Typed schema가 프림 타입 자체를 정의한다.
-문제 (KO): 프림 타입 자체가 Mesh로, 추가 프로퍼티 전에 프림이 무엇인지 정한다. 이를 정의하는 스키마 종류는?
+해설: Typed schema가 프림 타입 자체를 정의하고, apiSchemas의 applied schema는 기능을 덧붙인다.
+문제 (KO): 모델러가 타입이 Mesh인 프림을 만들고, 나중에 apiSchemas로 충돌 기능을 붙인다. 프림을 애초에 Mesh로 만드는 스키마 종류는?
   A. 타입 자체를 정의하는 typed 스키마이다
   B. apiSchemas에 적는 스키마이다
   C. 한 프로젝트 팀이 정의한 커스텀 스키마이다
@@ -364,14 +364,14 @@ Q (EN): A prim's type itself is Mesh, defining what the prim is before any extra
 ------------------------------------------------------------------------
 
 [25/120] ID: U1-25 | 풀: unit | 도메인: D1 | 주제: 1 Stage·Layer·Prim의 구조 | 태그: Prim 구성 판단 | 단일선택
-Q (EN): A prim holds a mass property and two child prims, and appears as a node in the hierarchy. What is it?
+Q (EN): In the outliner, one node carries a mass property, holds two child nodes, and can be selected and moved as a unit. What is that node?
   A. A layer storing opinions about the scene
   B. A stage composing several layer files
   C. A prim: a scene-graph node with properties
   D. An opinion authored inside a layer file
 정답: C
 해설: Prim은 속성과 자식을 가질 수 있는 장면 그래프 노드이다.
-문제 (KO): 프림이 질량 프로퍼티와 자식 프림 둘을 가지고 계층의 노드로 나타난다. 이것은 무엇인가?
+문제 (KO): 아웃라이너에서 한 노드가 질량 프로퍼티를 갖고 자식 노드 둘을 품으며, 하나의 단위로 선택·이동할 수 있다. 그 노드는 무엇인가?
   A. 장면에 대한 의견을 저장하는 레이어이다
   B. 여러 레이어 파일을 합성하는 스테이지이다
   C. 프로퍼티를 가진 장면 그래프 노드인 프림이다
@@ -619,18 +619,18 @@ Q (EN): A stage opens slowly because every building interior loads, though artis
 ------------------------------------------------------------------------
 
 [42/120] ID: U2-12 | 풀: unit | 도메인: D2 | 주제: 11 Reference | 태그: 참조 오버라이드 적용 | 단일선택
-Q (EN): A referenced chair is red in its asset, but one shot needs blue without editing the asset. What should the shot author?
-  A. A copied chair asset recolored for the shot
-  B. A variant set added inside the chair asset
-  C. A stronger override on the referenced prim
-  D. A payload deferring the chair's color load
+Q (EN): A referenced robot arm defaults to an open gripper, but one shot needs it closed while other shots keep the default. What should that shot author?
+  A. An edit to the robot asset's default gripper pose
+  B. A duplicated robot asset with a closed gripper
+  C. A local override opinion on the referenced arm
+  D. A payload that loads the gripper only when closed
 정답: C
-해설: 참조 오버라이드는 참조된 프림 일부를 덮는 더 강한 의견이다.
-문제 (KO): 참조된 의자는 에셋에서 빨강인데 한 샷에서는 에셋을 고치지 않고 파랑이어야 한다. 샷에서 작성할 것은?
-  A. 샷용으로 복사해 색을 바꾼 의자 에셋이다
-  B. 의자 에셋 안에 추가하는 variant set이다
-  C. 참조된 프림에 대한 더 강한 오버라이드이다
-  D. 색상 로딩을 미루는 payload이다
+해설: 참조 오버라이드는 원본 에셋을 건드리지 않고 참조된 프림 위에 더 강한 의견을 얹는 것이다. 에셋을 고치면 다른 샷까지 함께 바뀐다.
+문제 (KO): 참조된 로봇 팔은 기본이 열린 그리퍼인데, 한 샷에서만 닫힌 상태가 필요하고 다른 샷은 기본값을 유지해야 한다. 그 샷에서 작성할 것은?
+  A. 로봇 에셋의 기본 그리퍼 자세를 직접 고친다
+  B. 그리퍼를 닫은 로봇 에셋 복사본을 새로 만든다
+  C. 참조된 팔에 샷 레이어에서 오버라이드를 쓴다
+  D. 닫힐 때만 그리퍼를 로드하는 payload를 단다
 ------------------------------------------------------------------------
 
 [43/120] ID: U2-13 | 풀: unit | 도메인: D2 | 주제: 10 강도 순서 LIVERPS | 태그: 로컬 의견 경합 | 단일선택
@@ -859,14 +859,14 @@ Q (EN): A chair model is brought into many scenes through references rather than
 ------------------------------------------------------------------------
 
 [58/120] ID: U2-28 | 풀: unit | 도메인: D2 | 주제: 9 합성 아크 개요 | 태그: 합성 아크 판단 | 단일선택
-Q (EN): Reference, payload, and inherits each bring opinions into a prim from elsewhere. What are these mechanisms collectively called?
+Q (EN): Debugging a shot, an artist finds opinions arriving from a referenced asset, a class, and a payload. What are those three mechanisms called as a group?
   A. Composition arcs bringing opinions into prims
   B. Layer stacks ordering department opinions
   C. Variant sets offering switchable alternatives
   D. Load rules controlling payload loading state
 정답: A
 해설: 합성 아크는 다른 곳에서 의견을 프림으로 가져오는 메커니즘이다.
-문제 (KO): Reference·payload·inherits가 각각 다른 곳에서 의견을 프림으로 가져온다. 이 메커니즘들을 통틀어 무엇이라 부르는가?
+문제 (KO): 샷을 디버깅하던 아티스트가 참조 에셋, 클래스, payload에서 의견이 들어오는 것을 발견한다. 이 세 메커니즘을 통틀어 무엇이라 부르는가?
   A. 의견을 가져오는 합성 아크이다
   B. 부서 의견을 정렬하는 레이어 스택이다
   C. 전환 대안을 제공하는 집합이다
@@ -1039,18 +1039,18 @@ Q (EN): Misnamed assets keep entering the library and breaking automation script
 ------------------------------------------------------------------------
 
 [70/120] ID: U3-10 | 풀: unit | 도메인: D3 | 주제: 24 병목에 맞는 기능 선택 | 태그: 로드 성능 진단 | 단일선택
-Q (EN): Artists wait ten minutes for a stage to become usable, though rendering is fast once open. Which measure suffers?
-  A. Preview fidelity versus the final render
-  B. Round-trip fidelity between authoring tools
-  C. Texture memory from scene image assets
-  D. Load performance: how quickly stages open
+Q (EN): During morning review the frame rate is smooth, but the team waits minutes before the stage first becomes interactive. Which measure is the bottleneck?
+  A. Playback frame rate once the scene is open
+  B. Preview fidelity against the final render
+  C. Texture memory held by scene image assets
+  D. Load performance until the stage opens
 정답: D
-해설: 로드 성능은 스테이지가 열려 사용 가능해지는 속도이다.
-문제 (KO): 열리고 나면 렌더링은 빠른데 스테이지가 사용 가능해지기까지 10분을 기다린다. 나빠진 지표는?
-  A. 최종 결과와 비교한 미리보기 충실도이다
-  B. 제작 도구 사이의 왕복 충실도이다
-  C. 장면 이미지 에셋의 텍스처 메모리이다
-  D. 스테이지가 열리는 속도인 로드 성능이다
+해설: 로드 성능은 스테이지가 열려 조작 가능해지기까지의 속도이다. 열린 뒤의 프레임 속도와는 다른 지표이다.
+문제 (KO): 아침 리뷰에서 프레임 속도는 부드럽지만, 스테이지가 처음 조작 가능해지기까지 몇 분을 기다린다. 병목인 지표는 무엇인가?
+  A. 장면이 열린 뒤 재생되는 프레임 속도이다
+  B. 최종 결과물과 견준 미리보기 충실도이다
+  C. 이미지 에셋들이 차지하는 텍스처 메모리이다
+  D. 스테이지가 열려 조작 가능해지는 로드 성능이다
 ------------------------------------------------------------------------
 
 [71/120] ID: U3-11 | 풀: unit | 도메인: D3 | 주제: 23 에셋 가이드라인 | 태그: 에셋 가이드라인 적용 | 단일선택
@@ -1129,18 +1129,18 @@ Q (EN): Before changing a material library, a lead checks every asset and layer 
 ------------------------------------------------------------------------
 
 [76/120] ID: U3-16 | 풀: unit | 도메인: D3 | 주제: 22 의존성과 인계 | 태그: 누락 참조 진단 | 단일선택
-Q (EN): A shot opens with an empty robot and a warning its reference target cannot be found. What is this problem?
-  A. A missing reference with unresolved target
-  B. An unloaded payload awaiting load rules
-  C. An inactive prim excluding its children
-  D. A variant fallback applying default look
+Q (EN): After a folder reorganization, a referenced prop opens empty and the log says its asset path no longer resolves. What went wrong?
+  A. A missing reference whose target cannot resolve
+  B. An unloaded payload waiting on a load rule
+  C. An inactive prim hiding its child prims
+  D. A variant fallback choosing a default look
 정답: A
-해설: 파일·경로가 해석되지 않는 참조가 누락 참조이다.
-문제 (KO): 샷을 열면 로봇이 비어 있고 참조 대상을 찾을 수 없다는 경고가 뜬다. 이 문제는 무엇인가?
-  A. 참조 대상을 찾지 못하는 누락 참조이다
-  B. 로드 규칙 적용을 기다리는 미로드 상태이다
-  C. 자식을 제외하는 비활성 프림이다
-  D. 기본 룩을 적용하는 폴백 설정이다
+해설: 참조 대상 파일·경로가 해석되지 않으면 누락 참조가 되어 프림이 비어 보인다. 폴더 이동으로 경로가 끊긴 전형적인 경우이다.
+문제 (KO): 폴더를 정리한 뒤 참조된 소품이 비어 열리고, 로그에는 에셋 경로를 더 이상 찾을 수 없다고 나온다. 무엇이 잘못된 것인가?
+  A. 대상을 찾지 못하는 누락 참조가 생긴 것이다
+  B. 로드 규칙을 기다리는 payload이다
+  C. 자식 프림까지 숨기는 비활성 프림이다
+  D. 기본 룩을 고르는 variant 폴백이다
 ------------------------------------------------------------------------
 
 [77/120] ID: U3-17 | 풀: unit | 도메인: D3 | 주제: 18 워크플로 다이어그램 | 태그: 워크플로 다이어그램 적용 | 단일선택
@@ -1385,92 +1385,92 @@ Q (EN): A renderer receives scene data through Hydra while another component sup
 
 [93/120] ID: U4-03 | 풀: unit | 도메인: D4 | 주제: 29 상호운용성과 대규모 장면 | 태그: 조합·장면 규모와 복잡도 | 복수선택
 Q (EN): Two scenes share file size, but one has ten times the prims, assets, and daily changes. Which two statements are correct? (Select two.)
-  A. Both scenes have identical scale by file size
+  A. File size alone ranks the two scenes by scale
   B. Prim and asset counts describe scene scale
   C. Change frequency adds to scene complexity
-  D. Scale ignores team and asset counts entirely
+  D. Change frequency is only a staffing concern
 정답: B, C
 해설: 장면 규모는 프림·에셋 기준 크기와 복잡도이며 변경 빈도도 포함된다.
 문제 (KO): 두 장면 파일 크기는 같지만 하나는 프림·에셋·일일 변경이 열 배 많다. 옳은 설명을 2개 고르시오.
-  A. 파일 크기상 두 장면 규모는 동일하다
+  A. 파일 크기만으로 규모를 비교할 수 있다
   B. 프림·에셋 수가 장면 규모를 나타낸다
   C. 변경 빈도가 장면 복잡도를 더한다
-  D. 규모는 팀·에셋 수를 전혀 보지 않는다
+  D. 변경 빈도는 인력 배치 문제일 뿐이다
 ------------------------------------------------------------------------
 
 [94/120] ID: U4-04 | 풀: unit | 도메인: D4 | 주제: 30 AOUSD와 도입 결정 | 태그: 생태계 성숙도 판단 | 단일선택
-Q (EN): Before adopting USD, a studio checks how many tools, libraries, and hires actually support it. What is it assessing?
-  A. Strength order of competing authored opinions
-  B. Ecosystem maturity across tools and talent
-  C. Preview fidelity of interactive viewport display
-  D. Load performance of its largest composed scene
+Q (EN): Before committing, a studio surveys plug-ins for its DCCs, available libraries, and how many job candidates know USD. What is it really measuring?
+  A. Preview fidelity of its interactive viewports
+  B. Ecosystem maturity around the USD standard
+  C. Load performance of its heaviest scene file
+  D. Strength order among competing opinions
 정답: B
-해설: 생태계 성숙도는 도구·라이브러리·인력의 실제 지원 정도이다.
-문제 (KO): USD 도입 전 스튜디오가 도구·라이브러리·인력 중 실제로 지원하는 정도를 확인한다. 무엇을 평가하는가?
-  A. 경합하는 작성 의견의 강도 순서이다
-  B. 도구와 인력 전반의 생태계 성숙도이다
-  C. 뷰포트 미리보기의 충실도이다
-  D. 가장 큰 합성 장면의 로드 성능이다
+해설: 생태계 성숙도는 플러그인·라이브러리·인력까지 USD 지원이 실제로 얼마나 퍼져 있는지를 보는 지표이다.
+문제 (KO): 도입을 확정하기 전에 스튜디오가 쓰는 DCC의 플러그인, 사용 가능한 라이브러리, USD를 아는 지원자 수를 조사한다. 실제로 측정하는 것은?
+  A. 대화형 뷰포트에서 보이는 미리보기 충실도이다
+  B. USD 표준을 둘러싼 생태계의 성숙도이다
+  C. 가장 무거운 장면 파일이 열리는 로드 성능이다
+  D. 서로 경합하는 의견 사이의 강도 순서이다
 ------------------------------------------------------------------------
 
 [95/120] ID: U4-05 | 풀: unit | 도메인: D4 | 주제: 26 Hydra와 렌더러 통합 | 태그: 씬 델리게이트 적용 | 단일선택
-Q (EN): A renderer gets prims and attributes through Hydra without reading USD layers directly. Which component supplies the data?
-  A. The scene delegate providing rendering data
+Q (EN): A team plugs a new renderer into Hydra. The renderer never parses USD layers; something hands it prims and attributes to draw. Which component hands over that data?
+  A. The scene delegate feeding data to Hydra
   B. The render delegate drawing final pixels
-  C. The resolver that finds asset file locations
-  D. The stack settling which opinions win
+  C. The render index storing the scene graph
+  D. The resolver locating asset files on disk
 정답: A
-해설: 씬 델리게이트는 렌더링용 장면 데이터를 제공한다.
-문제 (KO): 렌더러가 USD 레이어를 직접 읽지 않고 Hydra로 프림과 속성을 받는다. 데이터를 제공하는 구성요소는?
-  A. 렌더링 데이터를 제공하는 씬 델리게이트이다
-  B. 최종 픽셀을 그리는 렌더 델리게이트이다
-  C. 에셋 파일 위치를 찾아 주는 리졸버이다
-  D. 의견 강도를 정하는 레이어 스택이다
+해설: 씬 델리게이트는 USD 장면 데이터를 Hydra 쪽으로 건네는 구성요소이다. 렌더 인덱스는 그 데이터를 보관하고, 렌더 델리게이트는 픽셀을 그린다.
+문제 (KO): 팀이 새 렌더러를 Hydra에 연결한다. 렌더러는 USD 레이어를 직접 읽지 않고, 누군가 그릴 프림과 속성을 건네준다. 그 데이터를 건네는 구성요소는?
+  A. Hydra에 장면 데이터를 건네는 씬 델리게이트이다
+  B. 최종 픽셀을 직접 그려 내는 렌더 델리게이트이다
+  C. 장면 그래프를 보관해 두는 렌더 인덱스이다
+  D. 디스크에서 에셋 파일 위치를 찾는 리졸버이다
 ------------------------------------------------------------------------
 
 [96/120] ID: U4-06 | 풀: unit | 도메인: D4 | 주제: 27 대화형 vs 오프라인 시각화 | 태그: 미리보기 충실도 진단 | 단일선택
 Q (EN): Lighting decisions keep misleading artists because the viewport looks unlike the final render. Which quality is too low?
-  A. Load performance when the stage opens process
+  A. Load performance during stage opening
   B. Fidelity of data exported and re-imported
   C. Closeness of preview to the final image
   D. Path consistency for scene searching tools
 정답: C
 해설: 미리보기 충실도는 대화형 보기가 최종 렌더와 얼마나 가까운지이다.
 문제 (KO): 뷰포트가 최종 렌더와 달라 라이팅 판단이 계속 빗나간다. 너무 낮은 품질은 무엇인가?
-  A. 스테이지가 열리는 속도의 성능이다
+  A. 열리는 동안의 로딩 속도 성능이다
   B. 제작 도구 사이 왕복 충실도이다
   C. 최종과 비교한 미리보기 충실도이다
   D. 도구가 찾기 쉬운 경로 일관성이다
 ------------------------------------------------------------------------
 
 [97/120] ID: U4-07 | 풀: unit | 도메인: D4 | 주제: 28 도구 호환성 평가 | 태그: 지원 수준 판단 | 단일선택
-Q (EN): Tool A opens .usd files but ignores composition; Tool B reads, writes, and composes fully. How do they compare?
-  A. Both support USD equally since files open
-  B. Tool A wins because it opens files faster
-  C. Tool B loses because composition is complex
-  D. Their implemented support depth differs
+Q (EN): Two tools both advertise .usd support. One imports meshes only; the other preserves variants, payloads, and composition. What actually differs between them?
+  A. The number of file extensions each tool lists
+  B. The speed of opening the largest scene file
+  C. The wording of each vendor's support claim
+  D. The depth of USD features each tool implements
 정답: D
-해설: 포맷 지원 수준은 실제로 구현한 기능의 깊이이다.
-문제 (KO): 도구 A는 .usd를 열지만 합성을 무시하고 도구 B는 읽고 쓰고 합성까지 한다. 어떻게 비교하는가?
-  A. 파일이 열리니 USD 지원이 동등하다
-  B. 파일을 빨리 여는 도구 A가 이긴다
-  C. 합성이 복잡하니 도구 B가 진다
-  D. 구현된 지원 깊이가 서로 다르다
+해설: 포맷 지원 수준은 확장자를 여는지가 아니라 합성·variant·payload 같은 USD 기능을 어디까지 구현했는지의 깊이이다.
+문제 (KO): 두 도구 모두 .usd 지원을 내세운다. 하나는 메시만 가져오고, 다른 하나는 variant·payload·합성까지 보존한다. 실제로 다른 것은 무엇인가?
+  A. 각 도구가 내세우는 파일 확장자의 개수이다
+  B. 가장 큰 장면 파일을 여는 처리 속도이다
+  C. 벤더가 발표한 지원 주장의 문구 표현이다
+  D. 각 도구가 구현한 USD 기능의 깊이이다
 ------------------------------------------------------------------------
 
 [98/120] ID: U4-08 | 풀: unit | 도메인: D4 | 주제: 30 AOUSD와 도입 결정 | 태그: 도입 사례 적용 | 단일선택
-Q (EN): A studio documents how USD cut shot setup time to justify adoption to leadership. What is that document?
-  A. An adoption case for adopting USD
-  B. A dependency graph of assets/layers
-  C. A naming convention for prims/files
-  D. A validation gate before handoff
+Q (EN): Leadership asks for proof before funding USD adoption, so the team presents pilot results: setup time before and after, with lessons learned. What kind of evidence is that?
+  A. An adoption case study from a real pilot project
+  B. A vendor benchmark run on the vendor's own scenes
+  C. A feature checklist comparing tool marketing claims
+  D. A naming convention agreed by the pipeline team
 정답: A
-해설: 도입 사례는 도입 이유를 보여주는 구체적 사례이다.
-문제 (KO): 스튜디오가 경영진에게 도입을 정당화하려고 USD가 샷 설정 시간을 줄인 과정을 문서화한다. 그 문서는?
-  A. USD 도입 이유를 보여주는 도입 사례이다
-  B. 에셋·레이어의 의존성 그래프이다
-  C. 프림·파일을 위한 명명 규칙이다
-  D. 인계 전에 거치는 검증 게이트이다
+해설: 도입 사례는 실제 프로젝트에서 도입 이유와 효과를 보여주는 구체적 사례이다. 벤더 벤치마크나 기능 목록은 자기 조직의 근거가 되지 못한다.
+문제 (KO): 경영진이 USD 도입 예산을 승인하기 전에 근거를 요구해, 팀이 파일럿 결과(도입 전후 설정 시간과 배운 점)를 제시한다. 이것은 어떤 근거인가?
+  A. 실제 파일럿에서 나온 도입 사례 연구이다
+  B. 벤더가 자기 장면으로 돌린 벤치마크 결과이다
+  C. 도구 마케팅 주장을 비교한 기능 체크리스트이다
+  D. 파이프라인 팀이 합의한 명명 규칙 문서이다
 ------------------------------------------------------------------------
 
 [99/120] ID: U4-09 | 풀: unit | 도메인: D4 | 주제: 28 도구 호환성 평가 | 태그: 도구 호환성 판단 | 단일선택
@@ -1609,18 +1609,18 @@ Q (EN): Layout, animation, and lighting work on one scene simultaneously without
 ------------------------------------------------------------------------
 
 [108/120] ID: U4-18 | 풀: unit | 도메인: D4 | 주제: 25 이해관계자에게 가치 설명하기 | 태그: 벤더 중립성 적용 | 단일선택
-Q (EN): A studio fears lock-in to one vendor's proprietary scene format. Which OpenUSD property addresses that fear?
-  A. Strength ordering of competing opinions
-  B. Vendor neutrality from single-vendor lock-in
-  C. Postponing heavy content until it is needed
-  D. Variant switching between look alternatives
+Q (EN): A studio worries its scene archive becomes unreadable if its current DCC vendor discontinues the product. Which OpenUSD property speaks to that worry?
+  A. Round-trip fidelity between authoring tools
+  B. Vendor neutrality of the scene format itself
+  C. Ecosystem maturity across tools and hiring
+  D. Preview fidelity in interactive viewports
 정답: B
-해설: 벤더 중립성은 특정 벤더 포맷에 종속되지 않는 자유이다.
-문제 (KO): 스튜디오가 한 벤더 독점 장면 포맷에 묶일까 걱정한다. 그 걱정을 다루는 특성은?
-  A. 의견 경합을 가르는 강도 순서이다
-  B. 특정 벤더 종속에서 벗어나는 중립성이다
-  C. 무거운 콘텐츠를 미루는 지연 로딩이다
-  D. 룩 대안 사이의 variant 전환이다
+해설: 벤더 중립성은 장면 포맷이 특정 벤더 제품에 묶이지 않아 다른 도구로도 계속 읽을 수 있다는 것이다. 생태계 성숙도는 지원이 얼마나 퍼졌는지를 보는 별도 지표이다.
+문제 (KO): 스튜디오는 지금 쓰는 DCC 벤더가 제품을 단종하면 장면 아카이브를 못 읽게 될까 걱정한다. 그 걱정에 답하는 OpenUSD 특성은?
+  A. 제작 도구 사이를 오갈 때의 왕복 충실도이다
+  B. 특정 벤더에 묶이지 않는 포맷 중립성이다
+  C. 도구와 채용 시장 전반의 생태계 성숙도이다
+  D. 대화형 뷰포트에서 보는 미리보기 충실도이다
 ------------------------------------------------------------------------
 
 [109/120] ID: U4-19 | 풀: unit | 도메인: D4 | 주제: 26 Hydra와 렌더러 통합 | 태그: 뷰포트 렌더링 적용 | 단일선택
@@ -1654,14 +1654,14 @@ Q (EN): A manager asks why referencing one robot across projects saves money. Wh
 ------------------------------------------------------------------------
 
 [111/120] ID: U4-21 | 풀: unit | 도메인: D4 | 주제: 30 AOUSD와 도입 결정 | 태그: 개방형 표준 판단 | 단일선택
-Q (EN): A specification is developed openly so many vendors can adopt it. What kind of standard is it?
+Q (EN): A scene specification is published openly, governed in public, and implemented independently by many vendors. What kind of standard is it?
   A. An open standard for broad industry adoption
   B. A proprietary format owned by one vendor
   C. A scene file any artist may freely edit
   D. A tool plug-in published with source code
 정답: A
 해설: 개방형 표준은 공개적으로 개발되는 명세이다.
-문제 (KO): 명세가 많은 벤더가 도입할 수 있게 공개적으로 개발된다. 어떤 표준인가?
+문제 (KO): 장면 명세가 공개적으로 발행·운영되고 여러 벤더가 독립적으로 구현한다. 어떤 표준인가?
   A. 폭넓은 산업 도입을 위한 개방형 표준이다
   B. 한 벤더가 통제하는 독점 포맷이다
   C. 아티스트 누구나 편집하는 장면 파일이다
@@ -1684,14 +1684,14 @@ Q (EN): A scene moves between two tools keeping its meaning intact throughout th
 ------------------------------------------------------------------------
 
 [113/120] ID: U4-23 | 풀: unit | 도메인: D4 | 주제: 30 AOUSD와 도입 결정 | 태그: AOUSD 판단 | 단일선택
-Q (EN): An industry alliance drives USD standardization and adoption across vendors. Which body is that?
+Q (EN): News reports that an industry alliance of vendors is publishing a core specification to standardize USD across tools. Which body is behind it?
   A. A single vendor's format working group
   B. AOUSD, the Alliance for OpenUSD
   C. A renderer framework for scene engines
   D. A schema domain for geometry/cameras
 정답: B
 해설: AOUSD는 USD 표준화를 이끄는 산업 연합이다.
-문제 (KO): 산업 연합이 벤더 전반의 USD 표준화와 도입을 이끈다. 그 단체는 무엇인가?
+문제 (KO): 벤더들의 산업 연합이 도구 전반의 USD 표준화를 위해 코어 명세를 발행한다는 소식이 나온다. 그 뒤에 있는 단체는?
   A. 한 벤더만의 독점 포맷 작업 그룹이다
   B. OpenUSD 연합인 AOUSD이다
   C. 장면 엔진을 위한 렌더러 프레임워크이다
