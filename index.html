@@ -830,7 +830,7 @@ const app=initializeApp(firebaseConfig); const auth=getAuth(app); const db=getFi
 const PREFIXES=["openusd-associate-master-v1:","openusd-associate-plan-"];
 function collect(){const e={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(PREFIXES.some(x=>k.startsWith(x)))e[k]=localStorage.getItem(k);}return e;}
 function apply(e){Object.entries(e||{}).forEach(([k,v])=>{if(PREFIXES.some(x=>k.startsWith(x)))localStorage.setItem(k,v);});}
-function score(e){let n=0;for(const v of Object.values(e||{})){try{const o=JSON.parse(v);if(o&&typeof o==="object"){if(o.answered)n+=(Array.isArray(o.answered)?o.answered.length:Object.keys(o.answered).length)*10;if(Array.isArray(o.completed))n+=o.completed.length*100;if(o.studySec)n+=Math.min(o.studySec,10000)/100;}}catch{}}return n;}
+function score(e){let n=0;for(const v of Object.values(e||{})){try{const o=JSON.parse(v);if(o&&typeof o==="object"){if(o.answered)n+=(Array.isArray(o.answered)?o.answered.length:Object.keys(o.answered).length)*10;if(Array.isArray(o.completed))n+=o.completed.length*100;}}catch{}}return n;}
 function mergeEntries(server,local){
   const out={...server,...local};
   for(const k of Object.keys(out)){
