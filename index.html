@@ -821,7 +821,7 @@ const btn=document.createElement("button");
 btn.className="btn-ghost flex-1 !py-2.5 text-sm";btn.style.cssText="width:100%;margin-top:8px;cursor:pointer";
 btn.textContent="🔐 구글 로그인 (기록 동기화)";
 function place(){const b=document.querySelector('button[aria-label="학습 기록을 JSON 파일로 백업"]');if(b&&b.parentElement&&btn.parentElement!==b.parentElement){b.parentElement.appendChild(btn);}}
-place();new MutationObserver(place).observe(document.body,{childList:true,subtree:true});
+place();new MutationObserver(place).observe(document.body,{childList:true,subtree:true});setTimeout(()=>{if(!btn.isConnected)document.body.appendChild(btn);},3000);
 btn.onclick=async()=>{if(uid){await save();await signOut(auth);}else{try{await signInWithPopup(auth,new GoogleAuthProvider());}catch(e){alert("로그인 실패: "+e.message);}}};
 onAuthStateChanged(auth,async user=>{
  uid=user?user.uid:null;
