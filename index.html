@@ -201,14 +201,28 @@ button,[role="button"],select,summary{min-height:2.25rem}
   function doBackup(){
     var entries=collectEntries();
     var start=lsGet(START_KEY),exam=lsGet(EXAM_KEY);
+    var saved={};
+    entries.forEach(function(e){
+      try{
+        var v=JSON.parse(e.value);
+        if(e.key==="progress"){saved.completed=v.completed||[];saved.answered=v.answered||{};}
+        else if(e.key==="meta"){Object.keys(v||{}).forEach(function(k){saved[k]=v[k];});}
+        else saved[e.key]=v;
+      }catch(err){}
+    });
     var data={
       app:"openusd-associate-master",
       kind:"study-backup",
       version:1,
       exportedAt:new Date().toISOString(),
+      saved:saved,
       entries:entries
     };
-    if(validDate(start)&&validDate(exam))data.dates={start:start,exam:exam};
+    if(validDate(start)&&validDate(exam)){
+      data.dates={start:start,exam:exam,startDate:start,examDate:exam};
+      data.startDate=start;
+      data.examDate=exam;
+    }
     var now=new Date();
     var name="openusd-backup-"+now.getFullYear()+pad(now.getMonth()+1)+pad(now.getDate())+"-"+pad(now.getHours())+pad(now.getMinutes())+".json";
     var blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
@@ -229,11 +243,9 @@ button,[role="button"],select,summary{min-height:2.25rem}
     else if(Array.isArray(raw.data))src=raw.data;
     else if(raw.data&&typeof raw.data==="object")src=raw.data;
     else if(raw.state&&typeof raw.state==="object")src=raw.state;
-    else if(raw.saved&&typeof raw.saved==="object")src=raw.saved;
     else src=raw;
     var map={};
     function put(key,value){
-      if(typeof key==="string"&&key.indexOf(PREFIX)===0)key=key.slice(PREFIX.length);
       if(!KNOWN[key])return;
       var v=(typeof value==="string")?value:JSON.stringify(value);
       try{JSON.parse(v);}catch(e){return;}
@@ -243,6 +255,25 @@ button,[role="button"],select,summary{min-height:2.25rem}
       src.forEach(function(e){if(e&&typeof e.key==="string")put(e.key,e.value);});
     }else{
       Object.keys(src).forEach(function(k){put(k,src[k]);});
+    }
+    // Some backups carry the same record as a flat `saved` object instead of
+    // (or alongside) entries; fill any key entries did not provide from it.
+    var sv=(raw.saved&&typeof raw.saved==="object")?raw.saved:null;
+    if(sv){
+      if(!map.progress&&(Array.isArray(sv.completed)||sv.answered))
+        put("progress",{completed:sv.completed||[],answered:sv.answered||{}});
+      if(!map.wrong&&sv.wrong)put("wrong",sv.wrong);
+      if(!map.memos&&sv.memos)put("memos",sv.memos);
+      if(!map.session&&"session" in sv)put("session",sv.session);
+      if(!map.scroll&&sv.scroll)put("scroll",sv.scroll);
+      if(!map.plan&&sv.plan)put("plan",sv.plan);
+      if(!map.meta){
+        var meta={};
+        ["studySec","ko","studyKo","theme","openDomain","tab","optVer"].forEach(function(k){
+          if(k in sv)meta[k]=sv[k];
+        });
+        if(Object.keys(meta).length)put("meta",meta);
+      }
     }
     if(!map.progress&&!map.plan)return null;
     var dates=null;
@@ -288,6 +319,26 @@ button,[role="button"],select,summary{min-height:2.25rem}
         window.localStorage.setItem(EXAM_KEY,parsed.dates.exam);
       }
     }catch(e){return false;}
+    // The app saves its in-memory (pre-restore) state on pagehide and on a
+    // debounce timer; during the reload that follows, that save would land
+    // after the restored values and wipe them back to the old record.
+    // Block further writes to our keys until the reload takes over.
+    try{
+      var origSet=Storage.prototype.setItem;
+      var origRemove=Storage.prototype.removeItem;
+      var guarded=function(k){
+        k=String(k);
+        return k.indexOf(PREFIX)===0||k===START_KEY||k===EXAM_KEY||k===CARRY_KEY;
+      };
+      Storage.prototype.setItem=function(k,v){
+        if(guarded(k))return;
+        return origSet.call(this,k,v);
+      };
+      Storage.prototype.removeItem=function(k){
+        if(guarded(k))return;
+        return origRemove.call(this,k);
+      };
+    }catch(e){}
     return true;
   }
   function showConfirm(parsed,fileName){
