@@ -247,8 +247,8 @@ button,[role="button"],select,summary{min-height:2.25rem}
     if(!map.progress&&!map.plan)return null;
     var dates=null;
     var d=raw.dates||raw.planDates||null;
-    var ds=(d&&d.start)||raw.start||raw.planStart||null;
-    var de=(d&&d.exam)||raw.exam||raw.examDate||null;
+    var ds=(d&&(d.start||d.startDate))||raw.start||raw.startDate||raw.planStart||null;
+    var de=(d&&(d.exam||d.examDate))||raw.exam||raw.examDate||null;
     if(validDate(ds)&&validDate(de)&&ds<de)dates={start:ds,exam:de};
     return{map:map,dates:dates,exportedAt:(typeof raw.exportedAt==="string"?raw.exportedAt:null)};
   }
