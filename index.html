@@ -229,9 +229,11 @@ button,[role="button"],select,summary{min-height:2.25rem}
     else if(Array.isArray(raw.data))src=raw.data;
     else if(raw.data&&typeof raw.data==="object")src=raw.data;
     else if(raw.state&&typeof raw.state==="object")src=raw.state;
+    else if(raw.saved&&typeof raw.saved==="object")src=raw.saved;
     else src=raw;
     var map={};
     function put(key,value){
+      if(typeof key==="string"&&key.indexOf(PREFIX)===0)key=key.slice(PREFIX.length);
       if(!KNOWN[key])return;
       var v=(typeof value==="string")?value:JSON.stringify(value);
       try{JSON.parse(v);}catch(e){return;}
@@ -314,7 +316,7 @@ button,[role="button"],select,summary{min-height:2.25rem}
     overlay.querySelector('[data-act="cancel"]').addEventListener("click",function(){overlay.remove();});
     overlay.addEventListener("click",function(ev){if(ev.target===overlay)overlay.remove();});
     overlay.querySelector('[data-act="ok"]').addEventListener("click",function(){
-      if(applyRestore(parsed)){window.location.reload();}
+      if(applyRestore(parsed)){try{localStorage.setItem("openusd-restore-pending","1");}catch(e){} window.location.reload();}
       else{overlay.remove();toast("복원에 실패했어요. 시크릿 모드라면 일반 창에서 열어주세요.");}
     });
   }
@@ -775,6 +777,7 @@ onAuthStateChanged(auth,async user=>{
  btn.textContent="☁️ 동기화 중…"; loading=true;
  try{
   const snap=await getDoc(doc(db,"users",uid));
+  if(localStorage.getItem("openusd-restore-pending")){localStorage.removeItem("openusd-restore-pending");loading=false;await save();return;}
   if(snap.exists()&&snap.data().entries&&Object.keys(snap.data().entries).length){
     const local=collect();
     if(!Object.keys(local).length||confirm("서버에 저장된 기록이 있어요. 이 기기 기록을 서버 기록으로 바꿀까요?\n취소하면 이 기기 기록을 서버에 올립니다.")){
