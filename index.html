@@ -865,7 +865,7 @@ async function save(checkFirst){
       if(snap.exists()&&snap.data().entries){
         const server=snap.data().entries,local=collect();
         const merged=mergeEntries(server,local);
-        if(JSON.stringify(merged)!==JSON.stringify(local)&&score(merged)>score(local)){
+        if(score(merged)>score(local)){
           apply(merged);localStorage.setItem("openusd-last-sync",String(snap.data().updatedAt||Date.now()));
           loading=true;location.reload();return;
         }
@@ -890,7 +890,7 @@ onAuthStateChanged(auth,async user=>{
   }
   if(snap.exists()&&snap.data().entries&&Object.keys(snap.data().entries).length){
     const merged=mergeEntries(snap.data().entries,local);
-    if(JSON.stringify(merged)!==JSON.stringify(local)){
+    if(score(merged)>score(local)){
       apply(merged);localStorage.setItem("openusd-last-sync",String(snap.data().updatedAt||Date.now()));
       loading=false;await save(false);location.reload();return;
     }
