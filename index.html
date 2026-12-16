@@ -818,9 +818,9 @@ function apply(e){Object.entries(e||{}).forEach(([k,v])=>{if(PREFIXES.some(x=>k.
 let uid=null,timer=null,loading=false;
 async function save(){if(!uid||loading)return;try{const now=Date.now();await setDoc(doc(db,"users",uid),{entries:collect(),updatedAt:now});localStorage.setItem("openusd-last-sync",String(now));btn.textContent="☁️ 동기화됨 · 로그아웃";}catch(e){btn.textContent="☁️ 동기화 실패 · 재시도";}}
 const btn=document.createElement("button");
-btn.style.cssText="display:block;margin:8px 12px 0 auto;padding:6px 12px;border-radius:999px;border:1px solid #888;background:#fff;color:#111;font-weight:700;font-size:13px;cursor:pointer";
+btn.style.cssText="display:block;margin:16px auto 96px;padding:6px 12px;border-radius:999px;border:1px solid #888;background:#fff;color:#111;font-weight:700;font-size:13px;cursor:pointer";
 btn.textContent="🔐 구글 로그인 (기록 동기화)";
-document.body.insertBefore(btn,document.body.firstChild);
+document.body.appendChild(btn);
 btn.onclick=async()=>{if(uid){await save();await signOut(auth);}else{try{await signInWithPopup(auth,new GoogleAuthProvider());}catch(e){alert("로그인 실패: "+e.message);}}};
 onAuthStateChanged(auth,async user=>{
  uid=user?user.uid:null;
