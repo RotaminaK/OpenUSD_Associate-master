@@ -1,6 +1,6 @@
 OpenUSD Associate 마스터 — 단원별 문항 (Unit pool)
 총 120문항
-기준: 2026-12-16 전면 개편(정의형 0문항, 전부 상황·적용형) + 셋톡 교차검증(피클·GPT) 반영: U1-19 정답 D→A 수정, 풀 간 유사 지문 8쌍(U2-12·U4-08·U4-18·U4-07·U3-10·U4-05·U4-04·U3-16) 다른 상황으로 재작성, U4-06 영문 비문 수정, 소거 쉬운 오답(U1-04·U4-03) 오개념형으로 교체, 상황 얇은 5문항(U1-24·U1-25·U2-28·U4-21·U4-23) 맥락 보강. 보기 문장 재활용 0건(주제별 풀과도 중복 0건), 복수선택 14, 단일선택 정답 분포 A28·B26·C26·D26, 보기 길이 비율(공백 제외 영·한 1.30 이하) 유지. 종합 100·최종 60은 무변경.
+기준: 2026-12-16 전면 개편(정의형 0문항, 전부 상황·적용형) + 셋톡 교차검증(피클·GPT) 반영 + 재검수(GPT #888 권고·피클 #892) 반영: 풀 간 유사 4쌍의 단원별 쪽(U4-07 지원 수준 검증, U4-05 렌더러 교체, U3-10 로드 성능 개선 조치, U3-16 누락 참조 복구)을 다른 판단으로 재작성해 출제 목표 중복 해소, 소거 쉬운 오답(U4-03) 오개념형으로 정교화. 보기 문장 재활용 0건(주제별 풀과도 중복 0건), 복수선택 14, 단일선택 정답 분포 A28·B26·C26·D26, 보기 길이 비율(공백 제외 영·한 1.30 이하) 유지. 종합 100·최종 60은 무변경.
 ========================================================================
 
 [1/120] ID: U1-01 | 풀: unit | 도메인: D1 | 주제: 1 Stage·Layer·Prim의 구조 | 태그: 조합·Stage와 메타데이터 | 복수선택
@@ -1038,19 +1038,19 @@ Q (EN): Misnamed assets keep entering the library and breaking automation script
   D. 이름 틀린 에셋을 목록에서 숨긴다
 ------------------------------------------------------------------------
 
-[70/120] ID: U3-10 | 풀: unit | 도메인: D3 | 주제: 24 병목에 맞는 기능 선택 | 태그: 로드 성능 진단 | 단일선택
-Q (EN): During morning review the frame rate is smooth, but the team waits minutes before the stage first becomes interactive. Which measure is the bottleneck?
-  A. Playback frame rate once the scene is open
-  B. Preview fidelity against the final render
-  C. Texture memory held by scene image assets
-  D. Load performance until the stage opens
+[70/120] ID: U3-10 | 풀: unit | 도메인: D3 | 주제: 24 병목에 맞는 기능 선택 | 태그: 로드 성능 개선 판단 | 단일선택
+Q (EN): A stage takes minutes to become interactive, though playback is smooth once open. Which change targets that wait directly?
+  A. Raise the render resolution for sharper final frames
+  B. Add more texture memory for the scene image assets
+  C. Match the preview look more closely to the final render
+  D. Defer heavy payloads with load rules until they are needed
 정답: D
-해설: 로드 성능은 스테이지가 열려 조작 가능해지기까지의 속도이다. 열린 뒤의 프레임 속도와는 다른 지표이다.
-문제 (KO): 아침 리뷰에서 프레임 속도는 부드럽지만, 스테이지가 처음 조작 가능해지기까지 몇 분을 기다린다. 병목인 지표는 무엇인가?
-  A. 장면이 열린 뒤 재생되는 프레임 속도이다
-  B. 최종 결과물과 견준 미리보기 충실도이다
-  C. 이미지 에셋들이 차지하는 텍스처 메모리이다
-  D. 스테이지가 열려 조작 가능해지는 로드 성능이다
+해설: 로드 성능은 스테이지가 열려 조작 가능해지는 속도라, 무거운 payload를 로드 규칙으로 미루는 조치가 그 대기를 직접 줄인다. 해상도·텍스처 메모리·미리보기 충실도는 다른 지표이다.
+문제 (KO): 재생은 부드럽지만 스테이지가 조작 가능해지기까지 몇 분이 걸린다. 그 대기를 직접 줄이는 조치는?
+  A. 최종 프레임이 선명하도록 렌더 해상도를 높인다
+  B. 장면 이미지 에셋용 텍스처 메모리를 더 늘린다
+  C. 미리보기 룩을 최종 렌더와 더 가깝게 맞춘다
+  D. payload를 로드 규칙으로 늦게 불러온다
 ------------------------------------------------------------------------
 
 [71/120] ID: U3-11 | 풀: unit | 도메인: D3 | 주제: 23 에셋 가이드라인 | 태그: 에셋 가이드라인 적용 | 단일선택
@@ -1128,19 +1128,19 @@ Q (EN): Before changing a material library, a lead checks every asset and layer 
   D. 에셋·레이어 사이 의존성 그래프이다
 ------------------------------------------------------------------------
 
-[76/120] ID: U3-16 | 풀: unit | 도메인: D3 | 주제: 22 의존성과 인계 | 태그: 누락 참조 진단 | 단일선택
-Q (EN): After a folder reorganization, a referenced prop opens empty and the log says its asset path no longer resolves. What went wrong?
-  A. A missing reference whose target cannot resolve
-  B. An unloaded payload waiting on a load rule
-  C. An inactive prim hiding its child prims
-  D. A variant fallback choosing a default look
+[76/120] ID: U3-16 | 풀: unit | 도메인: D3 | 주제: 22 의존성과 인계 | 태그: 누락 참조 복구 판단 | 단일선택
+Q (EN): A referenced prop opens empty after its asset folder was renamed. Which fix addresses the cause?
+  A. Point the reference at the asset's new resolved path
+  B. Set the prop prim inactive so it stops warning
+  C. Choose a different variant look for the prop prim
+  D. Unload the payload until the layout pass is finished
 정답: A
-해설: 참조 대상 파일·경로가 해석되지 않으면 누락 참조가 되어 프림이 비어 보인다. 폴더 이동으로 경로가 끊긴 전형적인 경우이다.
-문제 (KO): 폴더를 정리한 뒤 참조된 소품이 비어 열리고, 로그에는 에셋 경로를 더 이상 찾을 수 없다고 나온다. 무엇이 잘못된 것인가?
-  A. 대상을 찾지 못하는 누락 참조가 생긴 것이다
-  B. 로드 규칙을 기다리는 payload이다
-  C. 자식 프림까지 숨기는 비활성 프림이다
-  D. 기본 룩을 고르는 variant 폴백이다
+해설: 폴더 이름 변경으로 참조 대상 경로가 끊긴 누락 참조라, 참조가 새 경로를 가리키도록 고쳐야 한다. 비활성화·variant 선택·payload 언로드는 원인을 해결하지 않는다.
+문제 (KO): 에셋 폴더 이름이 바뀐 뒤 참조된 소품이 비어 열린다. 원인을 고치는 조치는 무엇인가?
+  A. 참조가 에셋의 새 경로를 가리키도록 고친다
+  B. 경고가 멈추도록 소품 프림을 비활성으로 둔다
+  C. 소품 프림에 다른 variant 룩을 선택한다
+  D. 레이아웃이 끝날 때까지 payload를 내린다
 ------------------------------------------------------------------------
 
 [77/120] ID: U3-17 | 풀: unit | 도메인: D3 | 주제: 18 워크플로 다이어그램 | 태그: 워크플로 다이어그램 적용 | 단일선택
@@ -1385,17 +1385,17 @@ Q (EN): A renderer receives scene data through Hydra while another component sup
 
 [93/120] ID: U4-03 | 풀: unit | 도메인: D4 | 주제: 29 상호운용성과 대규모 장면 | 태그: 조합·장면 규모와 복잡도 | 복수선택
 Q (EN): Two scenes share file size, but one has ten times the prims, assets, and daily changes. Which two statements are correct? (Select two.)
-  A. File size alone ranks the two scenes by scale
+  A. Prim count matters only when file size also grows
   B. Prim and asset counts describe scene scale
   C. Change frequency adds to scene complexity
-  D. Change frequency is only a staffing concern
+  D. Asset count is excluded once prims are instanced
 정답: B, C
-해설: 장면 규모는 프림·에셋 기준 크기와 복잡도이며 변경 빈도도 포함된다.
+해설: 장면 규모는 프림·에셋 기준 크기와 복잡도이며 변경 빈도도 포함된다. 파일 크기나 인스턴싱 여부로 제외되지 않는다.
 문제 (KO): 두 장면 파일 크기는 같지만 하나는 프림·에셋·일일 변경이 열 배 많다. 옳은 설명을 2개 고르시오.
-  A. 파일 크기만으로 규모를 비교할 수 있다
+  A. 프림 수는 파일 크기가 커질 때만 반영된다
   B. 프림·에셋 수가 장면 규모를 나타낸다
   C. 변경 빈도가 장면 복잡도를 더한다
-  D. 변경 빈도는 인력 배치 문제일 뿐이다
+  D. 인스턴싱된 에셋 수는 규모에서 제외된다
 ------------------------------------------------------------------------
 
 [94/120] ID: U4-04 | 풀: unit | 도메인: D4 | 주제: 30 AOUSD와 도입 결정 | 태그: 생태계 성숙도 판단 | 단일선택
@@ -1413,19 +1413,19 @@ Q (EN): Before committing, a studio surveys plug-ins for its DCCs, available lib
   D. 서로 경합하는 의견 사이의 강도 순서이다
 ------------------------------------------------------------------------
 
-[95/120] ID: U4-05 | 풀: unit | 도메인: D4 | 주제: 26 Hydra와 렌더러 통합 | 태그: 씬 델리게이트 적용 | 단일선택
-Q (EN): A team plugs a new renderer into Hydra. The renderer never parses USD layers; something hands it prims and attributes to draw. Which component hands over that data?
-  A. The scene delegate feeding data to Hydra
-  B. The render delegate drawing final pixels
-  C. The render index storing the scene graph
-  D. The resolver locating asset files on disk
+[95/120] ID: U4-05 | 풀: unit | 도메인: D4 | 주제: 26 Hydra와 렌더러 통합 | 태그: 씬 델리게이트와 렌더러 교체 | 단일선택
+Q (EN): A studio swaps its Hydra render delegate for a new renderer, and the same scene appears without re-authoring. Why does that work?
+  A. The scene delegate still feeds the same scene data to Hydra
+  B. The new renderer re-reads every USD layer on its own
+  C. The render index converts layers into a new file format
+  D. The resolver rebuilds the scene graph for each renderer
 정답: A
-해설: 씬 델리게이트는 USD 장면 데이터를 Hydra 쪽으로 건네는 구성요소이다. 렌더 인덱스는 그 데이터를 보관하고, 렌더 델리게이트는 픽셀을 그린다.
-문제 (KO): 팀이 새 렌더러를 Hydra에 연결한다. 렌더러는 USD 레이어를 직접 읽지 않고, 누군가 그릴 프림과 속성을 건네준다. 그 데이터를 건네는 구성요소는?
-  A. Hydra에 장면 데이터를 건네는 씬 델리게이트이다
-  B. 최종 픽셀을 직접 그려 내는 렌더 델리게이트이다
-  C. 장면 그래프를 보관해 두는 렌더 인덱스이다
-  D. 디스크에서 에셋 파일 위치를 찾는 리졸버이다
+해설: 씬 델리게이트가 장면 데이터를 Hydra에 제공하는 쪽이라 렌더 델리게이트만 바꿔도 같은 장면을 그릴 수 있다. 렌더러가 레이어를 직접 읽는 구조가 아니다.
+문제 (KO): 스튜디오가 Hydra 렌더 델리게이트를 새 렌더러로 바꿨는데 같은 장면이 다시 작성하지 않아도 나타난다. 왜 가능한가?
+  A. 씬 델리게이트가 같은 장면 데이터를 Hydra에 제공한다
+  B. 새 렌더러가 모든 USD 레이어를 스스로 다시 읽는다
+  C. 렌더 인덱스가 레이어를 새 파일 형식으로 변환한다
+  D. 리졸버가 렌더러마다 장면 그래프를 새로 만든다
 ------------------------------------------------------------------------
 
 [96/120] ID: U4-06 | 풀: unit | 도메인: D4 | 주제: 27 대화형 vs 오프라인 시각화 | 태그: 미리보기 충실도 진단 | 단일선택
@@ -1443,19 +1443,19 @@ Q (EN): Lighting decisions keep misleading artists because the viewport looks un
   D. 도구가 찾기 쉬운 경로 일관성이다
 ------------------------------------------------------------------------
 
-[97/120] ID: U4-07 | 풀: unit | 도메인: D4 | 주제: 28 도구 호환성 평가 | 태그: 지원 수준 판단 | 단일선택
-Q (EN): Two tools both advertise .usd support. One imports meshes only; the other preserves variants, payloads, and composition. What actually differs between them?
-  A. The number of file extensions each tool lists
-  B. The speed of opening the largest scene file
-  C. The wording of each vendor's support claim
-  D. The depth of USD features each tool implements
+[97/120] ID: U4-07 | 풀: unit | 도메인: D4 | 주제: 28 도구 호환성 평가 | 태그: 지원 수준 검증 판단 | 단일선택
+Q (EN): A vendor demo opens a .usd file, but saving it back drops variants and payloads. Before adopting the tool, what should the team verify?
+  A. Whether the tool lists .usd among its file types
+  B. Whether the demo scene renders at a smooth frame rate
+  C. Whether the vendor promises support in its next release
+  D. Which USD features survive a save-and-reopen round trip
 정답: D
-해설: 포맷 지원 수준은 확장자를 여는지가 아니라 합성·variant·payload 같은 USD 기능을 어디까지 구현했는지의 깊이이다.
-문제 (KO): 두 도구 모두 .usd 지원을 내세운다. 하나는 메시만 가져오고, 다른 하나는 variant·payload·합성까지 보존한다. 실제로 다른 것은 무엇인가?
-  A. 각 도구가 내세우는 파일 확장자의 개수이다
-  B. 가장 큰 장면 파일을 여는 처리 속도이다
-  C. 벤더가 발표한 지원 주장의 문구 표현이다
-  D. 각 도구가 구현한 USD 기능의 깊이이다
+해설: 포맷 지원 수준은 확장자 표기가 아니라 variant·payload·합성 같은 기능이 저장·재열기 왕복에서 실제로 보존되는지로 확인한다.
+문제 (KO): 벤더 데모에서 .usd 파일을 열 수는 있지만 다시 저장하면 variant와 payload가 사라진다. 도입 전에 팀이 확인해야 할 것은?
+  A. 도구가 파일 형식 목록에 .usd를 적어 두었는지
+  B. 데모 장면이 부드러운 프레임 속도로 렌더되는지
+  C. 벤더가 다음 버전에서 지원을 약속했는지 여부이다
+  D. 저장하고 다시 열 때 어떤 USD 기능이 남는지
 ------------------------------------------------------------------------
 
 [98/120] ID: U4-08 | 풀: unit | 도메인: D4 | 주제: 30 AOUSD와 도입 결정 | 태그: 도입 사례 적용 | 단일선택

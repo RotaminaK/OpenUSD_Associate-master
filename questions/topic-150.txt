@@ -1,6 +1,6 @@
 OpenUSD Associate 마스터 — 주제별 문항 (Topic pool)
 총 150문항
-기준: 2026-12-16 전면 개편(주제당 정의형 최대 2문항, 나머지는 상황·적용형, 주제당 조합형 1문항 이상) + 셋톡 교차검증(피클·GPT) 반영: T23-4 정답 B→A 수정, T11-1·T28-2 영한 번역 차이 보완, 소거 쉬운 오답(T27-5·T29-5) 오개념형으로 교체. 보기 문장 재활용 0건(전 보기 고유), 복수선택 15, 단일선택 정답 분포 A35·B33·C34·D33, 보기 길이 비율(공백 제외 영·한 1.30 이하) 유지.
+기준: 2026-12-16 전면 개편(주제당 정의형 최대 2문항, 나머지는 상황·적용형, 주제당 조합형 1문항 이상) + 셋톡 교차검증(피클·GPT) 반영 + 재검수(피클 #892·GPT #888) 남은 지적 반영: T23-4 보기 A↔D 교환으로 정답 위치 4연속 순환 해소(정답 D, 단일선택 분포 A34·B33·C34·D34, 순환 0건), 소거 쉬운 오답(T27-5·T29-5) 오개념형으로 정교화, 경미한 영한 차이(T02-2·T05-3·T12-4·T30-5) 보완. 보기 문장 재활용 0건(전 보기 고유), 복수선택 15, 보기 길이 비율(공백 제외 영·한 1.30 이하) 유지.
 ========================================================================
 
 [1/150] ID: T01-1 | 풀: topic | 도메인: D1 | 주제: 1 Stage·Layer·Prim의 구조 | 태그: Stage(스테이지) | 단일선택
@@ -104,7 +104,7 @@ Q (EN): Which statement best describes a Relationship in OpenUSD?
 문제 (KO): Relationship(관계)에 대한 설명으로 옳은 것은?
   A. 프레임마다 값이 달라질 수 있는 타입 있는 값이다
   B. 프림을 왜 만들었는지 설명하는 메타데이터 메모이다
-  C. 경로로 다른 프림을 가리키는 프로퍼티이다
+  C. 경로로 다른 프림이나 프로퍼티를 가리키는 프로퍼티이다
   D. 한 부서의 작업만을 위해 따로 예약된 레이어이다
 ------------------------------------------------------------------------
 
@@ -345,7 +345,7 @@ Q (EN): A prim needs extra properties from an API schema without changing its ty
   A. 프림의 이름을 스키마 이름에 맞게 바꾼다
   B. apiSchemas에 그 스키마를 적는다
   C. 프림을 별도의 스키마 전용 레이어로 옮긴다
-  D. 프림을 추상 클래스 프림으로 변환한다
+  D. 프림 자체를 클래스 프림으로 변환한다
 ------------------------------------------------------------------------
 
 [24/150] ID: T05-4 | 풀: topic | 도메인: D1 | 주제: 5 스키마(Schema) | 태그: UsdGeom 적용 | 단일선택
@@ -882,7 +882,7 @@ Q (EN): One heavy building must stay unloaded for a layout artist while others l
 정답: A
 해설: 프림별 페이로드 로딩은 loadNone 같은 로드 규칙으로 정한다.
 문제 (KO): 레이아웃 아티스트에게는 무거운 건물 하나만 안 불러오고 나머지는 평소처럼 로드돼야 한다. 프림별로 이를 정하는 것은?
-  A. 그 프림에만 정하는 로드 규칙이다
+  A. loadNone 같은 프림별 로드 규칙이다
   B. 건물을 분류하는 kind 메타데이터이다
   C. 외형을 전환하는 variant 선택이다
   D. 장면 전체에 선언된 위쪽 축 방향 설정이다
@@ -1700,17 +1700,17 @@ Q (EN): A door asset rotates around its center instead of its hinge, making anim
 
 [114/150] ID: T23-4 | 풀: topic | 도메인: D3 | 주제: 23 에셋 가이드라인 | 태그: 에셋 검증 적용 | 단일선택
 Q (EN): Assets with wrong units keep entering scenes and breaking scale. What step should catch them before they enter?
-  A. Asset validation against the publishing guidelines
+  A. A handoff package with review notes attached
   B. A rollback to the previous approved asset version
   C. A variant set switching between unit conventions
-  D. A handoff package with review notes attached
-정답: A
+  D. Asset validation against the publishing guidelines
+정답: D
 해설: 에셋 검증은 에셋이 장면에 들어가기 전 가이드라인 준수를 검사하는 것이다.
 문제 (KO): 단위가 틀린 에셋이 계속 장면에 들어가 크기를 깨뜨린다. 들어가기 전에 잡아야 하는 단계는?
-  A. 가이드라인에 맞는지 검사하는 검증이다
+  A. 리뷰 메모가 첨부되어 넘어오는 인계 패키지이다
   B. 이전에 승인된 에셋 버전으로 되돌리는 롤백이다
   C. 단위 관례를 전환하는 variant set이다
-  D. 리뷰 메모가 첨부되어 넘어오는 인계 패키지이다
+  D. 가이드라인에 맞는지 검사하는 검증이다
 ------------------------------------------------------------------------
 
 [115/150] ID: T23-5 | 풀: topic | 도메인: D3 | 주제: 23 에셋 가이드라인 | 태그: 조합·가이드라인과 다이어그램 | 복수선택
@@ -2016,16 +2016,16 @@ Q (EN): A team maintains separate preview and final scenes that keep drifting ap
 [135/150] ID: T27-5 | 풀: topic | 도메인: D4 | 주제: 27 대화형 vs 오프라인 시각화 | 태그: 조합·대화형 시각화와 지원 수준 | 복수선택
 Q (EN): Artists orbit a scene in real time, and a tool vendor claims full USD support. Which two statements are correct? (Select two.)
   A. Real-time orbiting is interactive visualization
-  B. Real-time orbiting needs final-quality rendering
+  B. Real-time orbiting edits opinions in the root layer
   C. Support depth means features actually implemented
-  D. Support depth counts file extensions a tool opens
+  D. Support depth is measured by how fast files open
 정답: A, C
-해설: 실시간 보기는 대화형 시각화이고, 포맷 지원 수준은 확장자 수가 아니라 실제로 구현된 기능의 깊이이다.
+해설: 실시간 보기는 대화형 시각화이고, 포맷 지원 수준은 확장자 수나 여는 속도가 아니라 실제로 구현된 기능의 깊이이다. 돌려 보기는 레이어 의견을 수정하지 않는다.
 문제 (KO): 아티스트가 장면을 실시간으로 돌려 보고, 도구 벤더는 USD를 완전히 지원한다고 주장한다. 옳은 설명을 2개 고르시오.
   A. 실시간으로 돌려 보는 것은 대화형 시각화이다
-  B. 실시간으로 돌려 보려면 최종 품질 렌더가 필요하다
+  B. 실시간으로 돌려 보면 루트 레이어 의견이 수정된다
   C. 지원 수준은 실제로 구현된 기능의 깊이이다
-  D. 지원 수준은 도구가 여는 파일 확장자 수로 잰다
+  D. 지원 수준은 파일이 열리는 속도로 측정한다
 ------------------------------------------------------------------------
 
 [136/150] ID: T28-1 | 풀: topic | 도메인: D4 | 주제: 28 도구 호환성 평가 | 태그: 도구 호환성 | 단일선택
@@ -2165,15 +2165,15 @@ Q (EN): Two scenes have similar file sizes, but one has ten times the prims and 
 
 [145/150] ID: T29-5 | 풀: topic | 도메인: D4 | 주제: 29 상호운용성과 대규모 장면 | 태그: 조합·상호운용성과 호환성 | 복수선택
 Q (EN): A scene moves between two tools keeping its meaning, and both tools read, write, and compose USD fully. Which two statements are correct? (Select two.)
-  A. Interoperability only needs matching file extensions
-  B. Compatibility is proven by opening the file once
+  A. Exporting a baked copy each time counts as interoperability
+  B. Compatibility means both tools come from the same vendor
   C. Exchanging data without meaning loss is interoperability
   D. Full read-write-compose ability shows tool compatibility
 정답: C, D
-해설: 의미 손실 없는 교환은 상호운용성이고, 읽고 쓰고 합성하는 정도는 도구 호환성이다.
+해설: 의미 손실 없는 교환은 상호운용성이고, 읽고 쓰고 합성하는 정도는 도구 호환성이다. 구운 사본 내보내기나 같은 벤더라는 사실만으로 보장되지 않는다.
 문제 (KO): 장면이 의미를 유지한 채 두 도구 사이를 오가고, 두 도구 모두 USD를 읽고 쓰고 합성한다. 옳은 설명을 2개 고르시오.
-  A. 상호운용성은 파일 확장자만 맞으면 충분하다
-  B. 호환성은 파일을 한 번 열어 보면 증명된다
+  A. 매번 구운 사본을 내보내는 것도 상호운용성이다
+  B. 호환성은 두 도구가 같은 벤더 제품이라는 뜻이다
   C. 의미 손실 없는 데이터 교환이 상호운용성이다
   D. 읽기·쓰기·합성 능력이 도구 호환성을 보여준다
 ------------------------------------------------------------------------
@@ -2249,6 +2249,6 @@ Q (EN): Two vendors need a baseline so their USD content interoperates predictab
 문제 (KO): 두 벤더가 USD 콘텐츠가 예측 가능하게 상호운용되도록 기준이 필요하다. 그 역할을 하는 명세는?
   A. 프림과 에셋을 위한 스튜디오 명명 규칙이다
   B. 부서 레이어 소유권을 정한 합의 문서이다
-  C. 상호운용 가능한 콘텐츠를 위한 기준 명세이다
+  C. AOUSD Core Spec 기준 명세이다
   D. 출력 선택을 담은 렌더 설정 프림이다
 ------------------------------------------------------------------------
