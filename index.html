@@ -830,38 +830,76 @@ const app=initializeApp(firebaseConfig); const auth=getAuth(app); const db=getFi
 const PREFIXES=["openusd-associate-master-v1:","openusd-associate-plan-"];
 function collect(){const e={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(PREFIXES.some(x=>k.startsWith(x)))e[k]=localStorage.getItem(k);}return e;}
 function apply(e){Object.entries(e||{}).forEach(([k,v])=>{if(PREFIXES.some(x=>k.startsWith(x)))localStorage.setItem(k,v);});}
-function score(e){try{let n=0;for(const v of Object.values(e||{})){const o=JSON.parse(v);if(o&&typeof o==="object"){if(o.answered)n+=(Array.isArray(o.answered)?o.answered.length:Object.keys(o.answered).length)*10;if(Array.isArray(o.completed))n+=o.completed.length*100;if(o.studySec)n+=Math.min(o.studySec,10000)/100;}}return n;}catch{return 0;}}
-let uid=null,timer=null,loading=false;
-async function save(){if(!uid||loading)return;try{const now=Date.now();await setDoc(doc(db,"users",uid),{entries:collect(),updatedAt:now});localStorage.setItem("openusd-last-sync",String(now));btn.textContent="☁️ 동기화됨 · 로그아웃";}catch(e){btn.textContent="☁️ 동기화 실패 · 재시도";}}
+function score(e){let n=0;for(const v of Object.values(e||{})){try{const o=JSON.parse(v);if(o&&typeof o==="object"){if(o.answered)n+=(Array.isArray(o.answered)?o.answered.length:Object.keys(o.answered).length)*10;if(Array.isArray(o.completed))n+=o.completed.length*100;if(o.studySec)n+=Math.min(o.studySec,10000)/100;}}catch{}}return n;}
+function mergeEntries(server,local){
+  const out={...server,...local};
+  for(const k of Object.keys(out)){
+    if(!(k in server)||!(k in local))continue;
+    try{
+      const a=JSON.parse(server[k]),b=JSON.parse(local[k]);
+      if(a&&b&&typeof a==="object"&&typeof b==="object"&&!Array.isArray(a)&&!Array.isArray(b)){
+        const m={...a,...b};
+        if(a.answered||b.answered)m.answered={...(a.answered||{}),...(b.answered||{})};
+        if(a.completed||b.completed)m.completed=[...new Set([...(a.completed||[]),...(b.completed||[])])];
+        if(a.memos||b.memos)m.memos={...(a.memos||{}),...(b.memos||{})};
+        if(a.studySec||b.studySec)m.studySec=Math.max(a.studySec||0,b.studySec||0);
+        out[k]=JSON.stringify(m);
+      }else if(Array.isArray(a)&&Array.isArray(b)){
+        out[k]=JSON.stringify([...new Set([...a,...b])]);
+      }
+    }catch{}
+  }
+  return out;
+}
+let uid=null,loading=false;
 const btn=document.createElement("button");
 btn.className="btn-ghost";btn.style.cssText="grid-column:1 / -1;width:100%;cursor:pointer";
 btn.textContent="🔐 구글 로그인 (기록 동기화)";
 function place(){const b=document.querySelector('button[aria-label="학습 기록을 JSON 파일로 백업"]');if(b&&b.parentElement&&btn.parentElement!==b.parentElement){b.parentElement.appendChild(btn);}}
 place();new MutationObserver(place).observe(document.body,{childList:true,subtree:true});setTimeout(()=>{if(!btn.isConnected)document.body.appendChild(btn);},3000);
-btn.onclick=async()=>{if(uid){await save();await signOut(auth);}else{try{await signInWithPopup(auth,new GoogleAuthProvider());}catch(e){alert("로그인 실패: "+e.message);}}};
+async function save(checkFirst){
+  if(!uid||loading)return;
+  try{
+    if(checkFirst){
+      const snap=await getDoc(doc(db,"users",uid));
+      if(snap.exists()&&snap.data().entries){
+        const server=snap.data().entries,local=collect();
+        const merged=mergeEntries(server,local);
+        if(JSON.stringify(merged)!==JSON.stringify(local)&&score(merged)>score(local)){
+          apply(merged);localStorage.setItem("openusd-last-sync",String(snap.data().updatedAt||Date.now()));
+          loading=true;location.reload();return;
+        }
+      }
+    }
+    const now=Date.now();
+    await setDoc(doc(db,"users",uid),{entries:collect(),updatedAt:now});
+    localStorage.setItem("openusd-last-sync",String(now));
+    btn.textContent="☁️ 동기화됨 · 로그아웃";
+  }catch(e){btn.textContent="☁️ 동기화 실패 · 재시도";}
+}
+btn.onclick=async()=>{if(uid){await save(false);await signOut(auth);}else{try{await signInWithPopup(auth,new GoogleAuthProvider());}catch(e){alert("로그인 실패: "+e.message);}}};
 onAuthStateChanged(auth,async user=>{
  uid=user?user.uid:null;
  if(!uid){btn.textContent="🔐 구글 로그인 (기록 동기화)";return;}
- btn.textContent="☁️ 동기화 중…"; loading=true;
+ btn.textContent="☁️ 동기화 중…";loading=true;
  try{
   const snap=await getDoc(doc(db,"users",uid));
-  if(localStorage.getItem("openusd-restore-pending")){localStorage.removeItem("openusd-restore-pending");loading=false;await save();return;}
+  const local=collect();
+  if(localStorage.getItem("openusd-restore-pending")){
+    localStorage.removeItem("openusd-restore-pending");loading=false;await save(false);return;
+  }
   if(snap.exists()&&snap.data().entries&&Object.keys(snap.data().entries).length){
-    const local=collect();
-    if(JSON.stringify(snap.data().entries)!==JSON.stringify(local)){
-      const lastSync=Number(localStorage.getItem("openusd-last-sync")||0);
-      const serverAt=snap.data().updatedAt||0;
-      if(score(snap.data().entries)>score(local)||!Object.keys(local).length||serverAt>lastSync+5000){
-        if(score(local)>score(snap.data().entries)){loading=false;await save();return;}
-        apply(snap.data().entries); localStorage.setItem("openusd-last-sync",String(serverAt)); loading=false; location.reload(); return;
-      }
+    const merged=mergeEntries(snap.data().entries,local);
+    if(JSON.stringify(merged)!==JSON.stringify(local)){
+      apply(merged);localStorage.setItem("openusd-last-sync",String(snap.data().updatedAt||Date.now()));
+      loading=false;await save(false);location.reload();return;
     }
   }
-  loading=false; await save();
+  loading=false;await save(false);
  }catch(e){loading=false;btn.textContent="☁️ 동기화 실패";}
 });
-setInterval(()=>{if(uid)save();},15000);
-window.addEventListener("beforeunload",()=>{if(uid)save();});
+setInterval(()=>{if(uid)save(true);},15000);
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&uid)save(false);});
 </script>
 <script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{})}</script></body>
 </html>
