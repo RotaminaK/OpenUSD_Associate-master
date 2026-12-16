@@ -867,7 +867,10 @@ async function save(checkFirst){
         const merged=mergeEntries(server,local);
         if(score(merged)>score(local)&&sessionStorage.getItem("openusd-merged")!==String(score(merged))){
           sessionStorage.setItem("openusd-merged",String(score(merged)));
-          apply(merged);localStorage.setItem("openusd-last-sync",String(snap.data().updatedAt||Date.now()));
+          const origSet=Storage.prototype.setItem,origRem=Storage.prototype.removeItem;
+          Storage.prototype.setItem=function(k,v){if(PREFIXES.some(x=>String(k).startsWith(x)))return;return origSet.call(this,k,v);};
+          Storage.prototype.removeItem=function(k){if(PREFIXES.some(x=>String(k).startsWith(x)))return;return origRem.call(this,k);};
+          Object.entries(merged).forEach(([k,v])=>{if(PREFIXES.some(x=>k.startsWith(x)))origSet.call(localStorage,k,v);});
           loading=true;location.reload();return;
         }
       }
@@ -894,8 +897,13 @@ onAuthStateChanged(auth,async user=>{
     const merged=mergeEntries(snap.data().entries,local);
     if(score(merged)>score(local)&&sessionStorage.getItem("openusd-merged")!==String(score(merged))){
       sessionStorage.setItem("openusd-merged",String(score(merged)));
-      apply(merged);localStorage.setItem("openusd-last-sync",String(snap.data().updatedAt||Date.now()));
-      loading=false;await save(false);location.reload();return;
+      const origSet=Storage.prototype.setItem,origRem=Storage.prototype.removeItem;
+      Storage.prototype.setItem=function(k,v){if(PREFIXES.some(x=>String(k).startsWith(x)))return;return origSet.call(this,k,v);};
+      Storage.prototype.removeItem=function(k){if(PREFIXES.some(x=>String(k).startsWith(x)))return;return origRem.call(this,k);};
+      PREFIXES.forEach(()=>{});
+      Object.entries(merged).forEach(([k,v])=>{if(PREFIXES.some(x=>k.startsWith(x)))origSet.call(localStorage,k,v);});
+      origSet.call(localStorage,"openusd-last-sync",String(snap.data().updatedAt||Date.now()));
+      location.reload();return;
     }
   }
   loading=false;await save(false);
