@@ -818,7 +818,7 @@ function apply(e){Object.entries(e||{}).forEach(([k,v])=>{if(PREFIXES.some(x=>k.
 let uid=null,timer=null,loading=false;
 async function save(){if(!uid||loading)return;try{await setDoc(doc(db,"users",uid),{entries:collect(),updatedAt:Date.now()});btn.textContent="☁️ 동기화됨 · 로그아웃";}catch(e){btn.textContent="☁️ 동기화 실패 · 재시도";}}
 const btn=document.createElement("button");
-btn.style.cssText="position:fixed;right:12px;bottom:76px;z-index:9999;padding:10px 14px;border-radius:999px;border:1px solid #888;background:#fff;color:#111;font-weight:700;box-shadow:0 2px 10px rgba(0,0,0,.25);cursor:pointer";
+btn.style.cssText="position:fixed;right:12px;top:12px;z-index:9999;padding:10px 14px;border-radius:999px;border:1px solid #888;background:#fff;color:#111;font-weight:700;box-shadow:0 2px 10px rgba(0,0,0,.25);cursor:pointer";
 btn.textContent="🔐 구글 로그인 (기록 동기화)";
 document.body.appendChild(btn);
 btn.onclick=async()=>{if(uid){await save();await signOut(auth);}else{try{await signInWithPopup(auth,new GoogleAuthProvider());}catch(e){alert("로그인 실패: "+e.message);}}};
