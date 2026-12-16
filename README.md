@@ -1,5 +1,7 @@
 # OpenUSD Associate 마스터
 
+👉 [바로 공부하러 가기](https://rotaminak.github.io/OpenUSD_Associate-master/)
+
 OpenUSD Associate 시험 대비 비공식 학습 앱입니다. 주제 학습, 484문항, 오답노트, 날짜별 계획표를 제공합니다.
 
 - 구글 로그인하면 학습 기록이 기기 간 동기화됩니다.
