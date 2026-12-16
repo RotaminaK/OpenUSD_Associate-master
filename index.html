@@ -830,7 +830,7 @@ const app=initializeApp(firebaseConfig); const auth=getAuth(app); const db=getFi
 const PREFIXES=["openusd-associate-master-v1:","openusd-associate-plan-"];
 function collect(){const e={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(PREFIXES.some(x=>k.startsWith(x)))e[k]=localStorage.getItem(k);}return e;}
 function apply(e){Object.entries(e||{}).forEach(([k,v])=>{if(PREFIXES.some(x=>k.startsWith(x)))localStorage.setItem(k,v);});}
-function score(e){try{let n=0;for(const v of Object.values(e||{})){const o=JSON.parse(v);if(o&&typeof o==="object"){if(Array.isArray(o.answered))n+=o.answered.length*10;if(Array.isArray(o.completed))n+=o.completed.length*100;if(o.studySec)n+=Math.min(o.studySec,10000)/100;}}return n;}catch{return 0;}}
+function score(e){try{let n=0;for(const v of Object.values(e||{})){const o=JSON.parse(v);if(o&&typeof o==="object"){if(o.answered)n+=(Array.isArray(o.answered)?o.answered.length:Object.keys(o.answered).length)*10;if(Array.isArray(o.completed))n+=o.completed.length*100;if(o.studySec)n+=Math.min(o.studySec,10000)/100;}}return n;}catch{return 0;}}
 let uid=null,timer=null,loading=false;
 async function save(){if(!uid||loading)return;try{const now=Date.now();await setDoc(doc(db,"users",uid),{entries:collect(),updatedAt:now});localStorage.setItem("openusd-last-sync",String(now));btn.textContent="☁️ 동기화됨 · 로그아웃";}catch(e){btn.textContent="☁️ 동기화 실패 · 재시도";}}
 const btn=document.createElement("button");
