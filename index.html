@@ -584,6 +584,103 @@ button,[role="button"],select,summary{min-height:2.25rem}
       .sort(function (a, b) { return a - b; });
   }
 
+  /* 복습 세트 문항 id 형식 통일: 개인용 앱은 옛 id(R-YYYYMMDD-01~10)로,
+     배포용은 새 id(RYYYYMMDD-1~10)로 기록을 저장해서, 개인용에서 푼
+     2026-12-17 세트 기록이 동기화로 넘어와도 보관함이 0/10 "아직 안 풀었어요"로
+     보였다. 옛 id 기록이 있으면 새 id로 손실 없이 옮긴다(개인용 앱과 같은 규칙).
+     풀이·오답노트·메모·초기화 시각·이어보기 세션 전부를 옮기고, 옛 id와 새 id
+     기록이 둘 다 있으면 최근 기록 우선·메모 합침으로 합친다.
+     번들 불러오기는 cleanSaved 반환값을 쓰지 않고 객체를 그대로 쓰므로 제자리에서 고친다. */
+  var REVIEW_ID_REMAP = {};
+  ["20261217", "20261218"].forEach(function (d) {
+    for (var i = 1; i <= 10; i++) {
+      REVIEW_ID_REMAP["R-" + d + "-" + String(i).padStart(2, "0")] = "R" + d + "-" + i;
+    }
+  });
+  function remapReviewId(id) { return REVIEW_ID_REMAP[id] || id; }
+  function migrateReviewIds(s) {
+    function hasOld(ids) {
+      return ids.some(function (id) { return id in REVIEW_ID_REMAP; });
+    }
+    function sessionHasOld(sess) {
+      return !!sess && (hasOld(sess.ids || [])
+        || hasOld(Object.keys(sess.sels || {}))
+        || hasOld(Object.keys(sess.checked || {})));
+    }
+    if (!hasOld(Object.keys(s.answered || {})) && !hasOld(s.wrong || [])
+      && !hasOld(Object.keys(s.wrongState || {})) && !hasOld(Object.keys(s.memos || {}))
+      && !hasOld(Object.keys(s.resetAt || {})) && !sessionHasOld(s.session)
+      && !Object.keys(s.sessions || {}).some(function (k) { return sessionHasOld(s.sessions[k]); })) {
+      return s;
+    }
+    var answered = {};
+    Object.keys(s.answered || {}).forEach(function (id) {
+      var a = s.answered[id], nid = remapReviewId(id), r = answered[nid];
+      if (!r || (a.at || 0) > (r.at || 0)
+        || ((a.at || 0) === (r.at || 0) && (a.correct || !r.correct))) answered[nid] = a;
+    });
+    var resetAt = {};
+    Object.keys(s.resetAt || {}).forEach(function (id) {
+      var nid = remapReviewId(id);
+      if (s.resetAt[id] > (resetAt[nid] || 0)) resetAt[nid] = s.resetAt[id];
+    });
+    /* 초기화보다 먼저 푼 기록은 옮긴 뒤에도 버린다. */
+    Object.keys(answered).forEach(function (id) {
+      if ((answered[id].at || 0) < (resetAt[id] || 0)) delete answered[id];
+    });
+    var wrongState = {};
+    Object.keys(s.wrongState || {}).forEach(function (id) {
+      var st = s.wrongState[id], nid = remapReviewId(id);
+      if (!wrongState[nid] || st.at > wrongState[nid].at
+        || (st.at === wrongState[nid].at && id === nid)) wrongState[nid] = st;
+    });
+    var wrong = Array.from(new Set((s.wrong || []).map(remapReviewId)))
+      .filter(function (id) { return !wrongState[id] || wrongState[id].in !== false; });
+    var memos = {};
+    Object.keys(s.memos || {}).forEach(function (id) {
+      var memo = s.memos[id], nid = remapReviewId(id), r = memos[nid];
+      if (!r || r === memo) memos[nid] = memo;
+      else if (r.indexOf(memo) < 0 && memo.indexOf(r) < 0) memos[nid] = r + "\n---\n" + memo;
+      else memos[nid] = memo.length >= r.length ? memo : r;
+    });
+    function migrateSession(sess) {
+      if (!sess || !sessionHasOld(sess)) return sess;
+      var ids = (sess.ids || []).map(remapReviewId);
+      var sels = {}, checked = {};
+      Object.keys(sess.sels || {}).forEach(function (id) {
+        var nid = remapReviewId(id);
+        if (!sels[nid] || sess.sels[id].length > 0) sels[nid] = sess.sels[id];
+      });
+      Object.keys(sess.checked || {}).forEach(function (id) {
+        var nid = remapReviewId(id);
+        checked[nid] = checked[nid] === true || sess.checked[id] === true;
+      });
+      var out = Object.assign({}, sess, { ids: ids, sels: sels, checked: checked });
+      out.key = sessionKey(ids, out.mode);
+      return out;
+    }
+    var sessions = {};
+    Object.keys(s.sessions || {}).forEach(function (k) {
+      var migrated = migrateSession(s.sessions[k]);
+      if (!migrated) return;
+      var nk = sessionKey(migrated.ids, migrated.mode);
+      if (sessionWins(migrated, sessions[nk] || null)) sessions[nk] = migrated;
+    });
+    var session = migrateSession(s.session);
+    if (session) {
+      var sk = sessionKey(session.ids, session.mode);
+      if (sessionWins(session, sessions[sk] || null)) sessions[sk] = session;
+    }
+    s.answered = answered;
+    s.resetAt = resetAt;
+    s.wrong = wrong;
+    s.wrongState = wrongState;
+    s.memos = memos;
+    s.session = session;
+    s.sessions = sessions;
+    return s;
+  }
+
   /* 저장본을 읽을 때 조작 시각 기록으로 목록을 걸러 낸다. 제거·해제 기록이
      있는데 목록에 남아 있으면(옛 합치기가 되살린 경우) 여기서 떨어진다. */
   function cleanSaved(s) {
@@ -669,7 +766,9 @@ button,[role="button"],select,summary{min-height:2.25rem}
        동기화 때 서로 못 알아보고 새로 푼 기록까지 지운 적이 있다. 항상 둘 다 남긴다. */
     s.topic2Reset = 1;
     s.qVer = 2;
-    return s;
+    /* 옛 복습 문항 id 기록이 있으면 새 id로 옮긴다. 불러오기·동기화 합치기·
+       백업 복원이 모두 cleanSaved를 거치므로 여기서 한 번에 맞춘다. */
+    return migrateReviewIds(s);
   }
 
   /* ---- 조작마다 시각 남기기 (번들에서 호출) ---- */
