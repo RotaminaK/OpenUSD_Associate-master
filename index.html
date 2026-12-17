@@ -566,6 +566,25 @@ button,[role="button"],select,summary{min-height:2.25rem}
       if (typeof raw[k] === "number" && isFinite(raw[k]) && raw[k] > 0) sess[k] = raw[k];
       else delete sess[k];
     });
+    /* 개인용 앱은 같은 시계를 startedAt/endsAt/lastInputAt으로 저장한다.
+       한쪽 이름만 있으면 다른 쪽을 채워 양쪽이 같은 시도로 읽게 하고,
+       마감이 없으면 시작 전 상태로 봐 옛 마감·입력 시각을 지운다.
+       안 맞추면 배포용이 개인용 세션을 마감 없는 옛 세션으로 보고
+       마지막 입력(updatedAt)만으로 무입력 초기화를 반복한다. */
+    var pos = function (v) {
+      return (typeof v === "number" && isFinite(v) && v > 0) ? v : 0;
+    };
+    var endsAt = pos(raw.endsAt) || sess.examDeadlineAt || 0;
+    if (endsAt) {
+      var startedAt = pos(raw.startedAt) || sess.examStartedAt || endsAt - 3600000;
+      var lastInputAt = Math.max(pos(raw.lastInputAt), sess.examLastInputAt || 0) || startedAt;
+      sess.startedAt = startedAt; sess.endsAt = endsAt; sess.lastInputAt = lastInputAt;
+      sess.examStartedAt = startedAt; sess.examDeadlineAt = endsAt;
+      sess.examLastInputAt = lastInputAt;
+    } else {
+      delete sess.startedAt; delete sess.endsAt; delete sess.lastInputAt;
+      delete sess.examStartedAt; delete sess.examDeadlineAt; delete sess.examLastInputAt;
+    }
     return sess;
   }
   function sanitizeSessions(raw) {
@@ -728,7 +747,9 @@ button,[role="button"],select,summary{min-height:2.25rem}
       if (!sess || !sess.ids || !sess.ids.length) return false;
       var at = s.sessionDeletedAt[sessionKey(sess.ids, sess.mode)] || 0;
       if (!at) return false;
-      return Math.max(sess.updatedAt || 0, sess.examStartedAt || 0) <= at;
+      /* updatedAt은 다른 앱의 저장·동기화가 삭제 뒤에도 갱신할 수 있어
+         판정에 쓰지 않는다. 시작 시각이 삭제보다 뒤인 새 시도만 산다. */
+      return (sess.examStartedAt || sess.startedAt || sess.updatedAt || 0) <= at;
     };
     Object.keys(s.sessions).forEach(function (k) {
       if (sessionDeleted(s.sessions[k])) delete s.sessions[k];
@@ -812,7 +833,26 @@ button,[role="button"],select,summary{min-height:2.25rem}
     }), ids, false);
   }
   function stampSession(sess) {
-    return sess ? Object.assign({}, sess, { updatedAt: Date.now() }) : sess;
+    if (!sess) return sess;
+    var stamped = Object.assign({}, sess, { updatedAt: Date.now() });
+    if (stamped.mode !== "exam") return stamped;
+    var endsAt = stamped.endsAt || stamped.examDeadlineAt;
+    if (!endsAt) {
+      /* 시작 전 상태에는 마감·입력 시각이 없어야 한다. 옛 값이 남아 있으면
+         개인용 앱이 시작도 안 한 세션을 오래 방치된 시도로 본다. */
+      delete stamped.startedAt; delete stamped.endsAt; delete stamped.lastInputAt;
+      delete stamped.examStartedAt; delete stamped.examDeadlineAt;
+      delete stamped.examLastInputAt;
+      return stamped;
+    }
+    var startedAt = stamped.startedAt || stamped.examStartedAt || endsAt - 3600000;
+    var lastInputAt = Math.max(stamped.lastInputAt || 0, stamped.examLastInputAt || 0)
+      || startedAt;
+    stamped.startedAt = startedAt; stamped.endsAt = endsAt;
+    stamped.lastInputAt = lastInputAt;
+    stamped.examStartedAt = startedAt; stamped.examDeadlineAt = endsAt;
+    stamped.examLastInputAt = lastInputAt;
+    return stamped;
   }
   window.__usdSetWrong = setWrong;
   window.__usdToggleComplete = toggleComplete;
@@ -963,7 +1003,9 @@ button,[role="button"],select,summary{min-height:2.25rem}
       if (!sess || !sess.ids || !sess.ids.length) return false;
       var at = sessionDeletedAt[sessionKey(sess.ids, sess.mode)] || 0;
       if (!at) return false;
-      return Math.max(sess.updatedAt || 0, sess.examStartedAt || 0) <= at;
+      /* updatedAt은 다른 앱의 저장·동기화가 삭제 뒤에도 갱신할 수 있어
+         판정에 쓰지 않는다. 시작 시각이 삭제보다 뒤인 새 시도만 산다. */
+      return (sess.examStartedAt || sess.startedAt || sess.updatedAt || 0) <= at;
     }
     var sessions = {};
     Object.keys(remote.sessions).forEach(function (k) {
@@ -1219,6 +1261,12 @@ button,[role="button"],select,summary{min-height:2.25rem}
       return ok;
     });
   }
+  /* 무입력 초기화로 세션을 지운 직후처럼 삭제 기록을 계정에 바로 올려야
+     할 때 타이머 스크립트에서 부른다. 안 올리면 앱을 빨리 닫았을 때
+     계정에 남은 옛 세션이 다음에 열 때 되살아난다. */
+  window.__usdSyncNow = function () {
+    if (user && ready && !busy) syncNow();
+  };
   var authListenerOn = false;
   function ensureAuthListener(mods) {
     if (authListenerOn) return;
@@ -1401,6 +1449,14 @@ button,[role="button"],select,summary{min-height:2.25rem}
   function normalize(sess, now) {
     var x = Object.assign({}, sess);
     if (!isExam(x) || x.submitted) return x;
+    /* 개인용 앱 이름(startedAt/endsAt/lastInputAt)만 있는 세션도 같은
+       시계로 읽는다. 안 그러면 마감 없는 옛 세션으로 취급돼 남은 시간
+       기준으로 마감이 새로 잡히고 무입력 판정이 어긋난다. */
+    if (!num(x.examDeadlineAt) && num(x.endsAt)) x.examDeadlineAt = x.endsAt;
+    if (!num(x.examStartedAt) && num(x.startedAt)) x.examStartedAt = x.startedAt;
+    if (num(x.lastInputAt) && x.lastInputAt > (x.examLastInputAt || 0)) {
+      x.examLastInputAt = x.lastInputAt;
+    }
     if (!num(x.examDeadlineAt)) {
       /* 마감 기록이 없는 옛 세션: 남은 시간을 지금부터 이어서 마감으로 바꾼다.
          마지막 입력은 마지막 조작 시각(updatedAt)으로 봐서, 답 없이 오래
@@ -1413,6 +1469,8 @@ button,[role="button"],select,summary{min-height:2.25rem}
     }
     if (!num(x.examStartedAt)) x.examStartedAt = x.examDeadlineAt - EXAM_MS;
     if (!num(x.examLastInputAt)) x.examLastInputAt = x.examStartedAt;
+    x.startedAt = x.examStartedAt; x.endsAt = x.examDeadlineAt;
+    x.lastInputAt = x.examLastInputAt;
     x.remain = Math.max(0, Math.min(3600, Math.ceil((x.examDeadlineAt - now) / 1000)));
     x.elapsed = Math.max(0, Math.min(3600, Math.round((now - x.examStartedAt) / 1000)));
     if (x.remain === 0) x.elapsed = 3600;
@@ -1428,13 +1486,15 @@ button,[role="button"],select,summary{min-height:2.25rem}
     if (!hasAnswers(x) && now - x.examLastInputAt >= IDLE_MS) return { action: "void", sess: x };
     if (now >= x.examDeadlineAt) { x.remain = 0; x.elapsed = 3600; return { action: "expired", sess: x }; }
     if (opts && opts.touch) x.examLastInputAt = now;
+    x.lastInputAt = x.examLastInputAt;
     return { action: "active", sess: x };
   }
   function start(sess, now) {
     now = now || Date.now();
     return Object.assign({}, sess, {
       remain: 3600, elapsed: 0, submitted: false,
-      examStartedAt: now, examDeadlineAt: now + EXAM_MS, examLastInputAt: now
+      examStartedAt: now, examDeadlineAt: now + EXAM_MS, examLastInputAt: now,
+      startedAt: now, endsAt: now + EXAM_MS, lastInputAt: now
     });
   }
   function reset(sess) {
@@ -1444,6 +1504,7 @@ button,[role="button"],select,summary{min-height:2.25rem}
     if (!isExam(sess) || sess.submitted) return sess;
     var now = Date.now(), x = normalize(sess, now);
     x.examLastInputAt = now;
+    x.lastInputAt = now;
     return x;
   }
   function prepare(sess) { return evaluate(sess, Date.now(), { touch: true }); }
@@ -1487,6 +1548,28 @@ button,[role="button"],select,summary{min-height:2.25rem}
         session: session, sessions: sessions, sessionDeletedAt: sessionDeletedAt
       });
     });
+    /* 번들 저장은 디바운스(600ms)라, 알림을 보고 바로 앱을 닫으면 삭제
+       기록이 저장소에 안 남아 다음에 열 때 같은 초기화가 반복된다.
+       삭제 기록만은 저장소에 그 자리에서 쓰고, 계정 동기화도 바로 걸어
+       계정 쪽 옛 세션이 되살아나지 않게 한다. */
+    try {
+      var PREFIX = "openusd-associate-master-v1:";
+      var meta = JSON.parse(window.localStorage.getItem(PREFIX + "meta") || "{}");
+      if (!meta || typeof meta !== "object") meta = {};
+      meta.sessionDeletedAt = Object.assign({}, meta.sessionDeletedAt || {});
+      meta.sessionDeletedAt[key] = Math.max(Date.now(), meta.sessionDeletedAt[key] || 0);
+      window.localStorage.setItem(PREFIX + "meta", JSON.stringify(meta));
+      var storedSessions = JSON.parse(window.localStorage.getItem(PREFIX + "sessions") || "{}");
+      if (storedSessions && storedSessions[key]) {
+        delete storedSessions[key];
+        window.localStorage.setItem(PREFIX + "sessions", JSON.stringify(storedSessions));
+      }
+      var storedSession = JSON.parse(window.localStorage.getItem(PREFIX + "session") || "null");
+      if (storedSession && isExam(storedSession) && sig(storedSession) === key) {
+        window.localStorage.setItem(PREFIX + "session", "null");
+      }
+    } catch (e) {}
+    if (window.__usdSyncNow) setTimeout(window.__usdSyncNow, 400);
   }
   function replaceSaved(update, sess, stamp) {
     var out = (stamp && window.__usdStampSession) ? window.__usdStampSession(sess) : sess;
@@ -1538,8 +1621,11 @@ button,[role="button"],select,summary{min-height:2.25rem}
         var hadDeadline = num(sess.examDeadlineAt);
         var r = evaluate(sess, now, {});
         if (r.action === "void") {
+          /* 보고 있지 않을 때(앱을 켠 직후 포함)는 알림 없이 조용히 지운다.
+             개인용 앱과 같은 규칙이다. 켤 때마다 아래 팝업으로 뜨면 이미
+             버린 시도를 계속 알리는 꼴이라, 알림은 시험 화면에서 초기화될
+             때와 다시 들어갈 때만 보여준다. */
           removeSaved(ctx.update, sess);
-          notice("void");
         } else if (r.action === "expired") {
           var done = Object.assign({}, r.sess, { submitted: true, remain: 0, elapsed: 3600 });
           replaceSaved(ctx.update, done, true);
