@@ -40,6 +40,16 @@ button,[role="button"],select,summary{min-height:2.25rem}
 .usd-goal-fill-total{background:#bfe3ff}
 @media (max-width:380px){.usd-goal-pcts{gap:12px}.usd-goal-pct{min-width:56px}}
 @media (prefers-reduced-motion:reduce){.usd-goal-fill{transition:none}}
+/* 아이폰(iOS Safari/WKWebView) 전용: 내부 스크롤 컨테이너 안의 position:fixed
+   버튼(English로 보기·하단 탭·돌아가기)은 스크롤한 뒤 터치 위치가 어긋나는
+   WebKit 문제가 있어, iOS에서만 문서 자체가 스크롤되게 바꿔 고정 버튼이
+   뷰포트 기준으로 정확히 눌리게 한다. -webkit-touch-callout은 iOS에서만
+   지원되므로 안드로이드·데스크톱에는 전혀 적용되지 않는다. */
+@supports (-webkit-touch-callout:none){
+  html,body{overflow-x:clip}
+  [data-generated-space-root]{position:static;overflow:visible}
+  [data-generated-space-root] .fixed{-webkit-transform:translate3d(0,0,0);transform:translate3d(0,0,0)}
+}
 </style>
   <link rel="manifest" href="manifest-v2.webmanifest"><meta name="theme-color" content="#000000"><link rel="apple-touch-icon" href="icon-192.png"></head>
   <body>
