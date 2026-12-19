@@ -45,7 +45,8 @@ button,[role="button"],select,summary{min-height:2.25rem}
 .usd-goal-fill-total{background:#bfe3ff}
 @media (max-width:380px){.usd-goal-pcts{gap:12px}.usd-goal-pct{min-width:56px}}
 @media (prefers-reduced-motion:reduce){.usd-goal-fill{transition:none}}
-/* 실전 시험 화면: 앱 테마와 무관하게 고정 색으로 표시한다. */
+/* 실전 시험 화면(Certiverse): 앱 테마와 무관하게 기본 다크(검은 배경·핑크 버튼)이며,
+   상단 토글로 라이트로 바꿀 수 있다. 고른 테마는 세션에 남아 나가거나 초기화해도 바뀌지 않는다. */
 body:has(.usd-exam-shell) header,
 body:has(.usd-exam-shell) nav[aria-label="주요 탭"],
 body:has(.usd-exam-shell) button[aria-label="학습 언어 전환"]{display:none!important}
@@ -65,6 +66,8 @@ body:has(.usd-exam-shell) button[aria-label="학습 언어 전환"]{display:none
 .usd-exam-en{border:0;border-radius:4px;background:#e9e4f5;color:#24163d;padding:5px 6px;font-size:12px;font-weight:700;cursor:pointer;min-height:0}
 .usd-exam-exit{border:1px solid #5b5468;border-radius:5px;background:transparent;color:#fff;padding:8px 13px;font-size:13px;font-weight:600;cursor:pointer}
 .usd-exam-exit:hover{background:#1d1a26}
+.usd-exam-theme{display:inline-flex;align-items:center;gap:6px;border:1px solid #5b5468;border-radius:5px;background:transparent;color:#fff;padding:8px 11px;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap}
+.usd-exam-theme:hover{background:#1d1a26}
 .usd-exam-progress{height:4px;background:#ddd8e8}
 .usd-exam-progress-fill{display:block;height:100%;background:#e91e63;transition:width .25s ease}
 .usd-exam-time-warning{padding:9px 22px;background:#fde8ec;color:#8f0f35;font-size:13.5px;font-weight:700;text-align:center}
@@ -122,6 +125,46 @@ body:has(.usd-exam-shell) button[aria-label="학습 언어 전환"]{display:none
 .usd-exam-modal-count span{display:block;margin-top:3px;color:#655d78;font-size:11.5px;font-weight:700;letter-spacing:.03em;text-transform:uppercase}
 .usd-exam-modal-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px;margin-top:26px}
 .usd-exam-modal-actions .usd-exam-btn-primary{margin-left:0}
+/* 시험 화면 다크 테마 (기본): 검은 배경·핑크 주요 버튼. 라이트는 위 기본 규칙 그대로다. */
+.usd-exam-shell.is-dark{background:#101016;color:#fff;color-scheme:dark}
+.usd-exam-shell.is-dark .usd-exam-topbar{background:#000;border-bottom:1px solid #26262f}
+.usd-exam-shell.is-dark .usd-exam-subtitle,.usd-exam-shell.is-dark .usd-exam-timer-label{color:#9a9aa8}
+.usd-exam-shell.is-dark .usd-exam-en{background:#1b1b24;color:#fff;box-shadow:inset 0 0 0 1px #3a3a48}
+.usd-exam-shell.is-dark .usd-exam-progress{background:#26262f}
+.usd-exam-shell.is-dark .usd-exam-progress-fill{background:#ec1c6e}
+.usd-exam-shell.is-dark .usd-exam-time-warning{background:#2a1220;color:#ff8fab}
+.usd-exam-shell.is-dark .usd-exam-panel{background:#1b1b24;border-color:#2c2c38;box-shadow:0 1px 4px rgba(0,0,0,.45)}
+.usd-exam-shell.is-dark .usd-exam-qcount{color:#9a9aa8}
+.usd-exam-shell.is-dark .usd-exam-stem{color:#fff}
+.usd-exam-shell.is-dark .usd-exam-instruction{color:#b9b9c9}
+.usd-exam-shell.is-dark .usd-exam-option{border:1px solid #343442;background:#14141c;color:#fff}
+.usd-exam-shell.is-dark .usd-exam-option:hover{border-color:#55556a;background:#1b1b24}
+.usd-exam-shell.is-dark .usd-exam-option.is-selected{border-color:#ec1c6e;background:#2a1220}
+.usd-exam-shell.is-dark .usd-exam-control{border-color:#6a6a7d;background:transparent}
+.usd-exam-shell.is-dark .usd-exam-option.is-selected .usd-exam-control{border-color:#ec1c6e;background:#ec1c6e}
+.usd-exam-shell.is-dark .usd-exam-option.is-selected .usd-exam-control.is-radio{background:radial-gradient(circle,#fff 0 34%,#ec1c6e 38% 100%)}
+.usd-exam-shell.is-dark .usd-exam-letter{color:#9a9aa8}
+.usd-exam-shell.is-dark .usd-exam-footer{border-top-color:#26262f;background:#000}
+.usd-exam-shell.is-dark .usd-exam-btn-primary{border-color:#ec1c6e;background:#ec1c6e}
+.usd-exam-shell.is-dark .usd-exam-btn-primary:hover{background:#c2185b}
+.usd-exam-shell.is-dark .usd-exam-btn-pink{border-color:#ec1c6e;background:#ec1c6e}
+.usd-exam-shell.is-dark .usd-exam-btn-pink:hover{background:#c2185b}
+.usd-exam-shell.is-dark .usd-exam-btn-outline{border-color:#55556a;background:transparent;color:#fff}
+.usd-exam-shell.is-dark .usd-exam-btn-outline:hover{background:#1b1b24}
+.usd-exam-shell.is-dark .usd-exam-btn-ghost{color:#9a9aa8}
+.usd-exam-shell.is-dark .usd-exam-btn-ghost:hover{background:#1b1b24;color:#fff}
+.usd-exam-shell.is-dark .usd-exam-review-intro{color:#9a9aa8}
+.usd-exam-shell.is-dark .usd-exam-review-list{border-top-color:#2c2c38}
+.usd-exam-shell.is-dark .usd-exam-review-row{border-bottom-color:#2c2c38;background:transparent;color:#fff}
+.usd-exam-shell.is-dark .usd-exam-review-row:hover{background:#14141c}
+.usd-exam-shell.is-dark .usd-exam-review-status.is-answered{background:#14532d;color:#4ade80}
+.usd-exam-shell.is-dark .usd-exam-review-status.is-unanswered{background:#3a3a48;color:#c9c9d6}
+.usd-exam-shell.is-dark .usd-exam-review-selected{color:#9a9aa8}
+.usd-exam-shell.is-dark .usd-exam-review-flag{color:#ff4d7e}
+.usd-exam-shell.is-dark .usd-exam-modal{background:#1b1b24;color:#fff;border:1px solid #343442}
+.usd-exam-shell.is-dark .usd-exam-modal p{color:#c9c9d6}
+.usd-exam-shell.is-dark .usd-exam-modal-count{background:#14141c}
+.usd-exam-shell.is-dark .usd-exam-modal-count span{color:#9a9aa8}
 @media (max-width:640px){
   .usd-exam-topbar{gap:10px;padding-left:14px;padding-right:14px}
   .usd-exam-title{font-size:14px}
@@ -131,6 +174,8 @@ body:has(.usd-exam-shell) button[aria-label="학습 언어 전환"]{display:none
   .usd-exam-timer-value{font-size:17px}
   .usd-exam-en{padding:4px 3px}
   .usd-exam-exit{padding:7px 10px}
+  .usd-exam-theme{padding:7px 9px}
+  .usd-exam-theme-label{display:none}
   .usd-exam-main{padding:14px 12px 24px}
   .usd-exam-panel{padding:22px 17px 24px}
   .usd-exam-question-head{align-items:flex-start}
@@ -708,6 +753,7 @@ body:has(.usd-exam-shell) button[aria-label="학습 언어 전환"]{display:none
     sess.examReviewMode = raw.examReviewMode === "flagged" || raw.examReviewMode === "all"
       ? raw.examReviewMode : null;
     sess.examLang = raw.examLang === "ko" ? "ko" : "en";
+    sess.examTheme = raw.examTheme === "light" ? "light" : "dark";
     if (typeof raw.updatedAt === "number" && isFinite(raw.updatedAt)) sess.updatedAt = raw.updatedAt;
     else delete sess.updatedAt;
     ["examStartedAt", "examDeadlineAt", "examLastInputAt"].forEach(function (k) {
@@ -3183,8 +3229,11 @@ return r.jsxs("div",{className:"space-y-2.5",children:[r.jsxs("article",{classNa
   let reviewMode = t.examReviewMode === "flagged" ? "flagged" : t.examReviewMode === "all" ? "all" : null;
   let lang = t.examLang === "ko" ? "ko" : "en";
   let ko = lang === "ko";
+  let examTheme = t.examTheme === "light" ? "light" : "dark";
   let L = ko ? {
     time: "남은 시간", exit: "나가기", language: "언어",
+    dark: "다크", light: "라이트",
+    themeToDark: "시험 화면 다크 모드로 전환", themeToLight: "시험 화면 라이트 모드로 전환",
     questionOf: (a, b) => b + "문항 중 " + a + "번",
     question: (a) => a + "번 문항",
     flag: "검토 표시", previous: "이전", next: "다음",
@@ -3204,6 +3253,8 @@ return r.jsxs("div",{className:"space-y-2.5",children:[r.jsxs("article",{classNa
     notFound: "문항을 찾을 수 없습니다."
   } : {
     time: "Time Remaining", exit: "Exit", language: "Language",
+    dark: "Dark", light: "Light",
+    themeToDark: "Switch exam to dark mode", themeToLight: "Switch exam to light mode",
     questionOf: (a, b) => "Question " + a + " of " + b,
     question: (a) => "Question " + a,
     flag: "Flag for review", previous: "Previous", next: "Next",
@@ -3228,7 +3279,7 @@ return r.jsxs("div",{className:"space-y-2.5",children:[r.jsxs("article",{classNa
   }, [idx, view]);
 
   if (!q) {
-    return r.jsx("div", { className: "usd-exam-shell", children:
+    return r.jsx("div", { className: "usd-exam-shell is-" + examTheme, children:
       r.jsxs("main", { className: "usd-exam-main", children: [
         r.jsx("div", { className: "usd-exam-panel", children: L.notFound }),
         r.jsx("button", { type: "button", className: "usd-exam-btn usd-exam-btn-outline", "data-usd-exam-exit": "1", onClick: e.onExit, children: L.exit })
@@ -3297,6 +3348,16 @@ return r.jsxs("div",{className:"space-y-2.5",children:[r.jsxs("article",{classNa
         children: [
           r.jsx("option", { value: "en", children: "EN" }),
           r.jsx("option", { value: "ko", children: "KO" })
+        ]
+      }),
+      r.jsxs("button", {
+        type: "button", className: "usd-exam-theme",
+        "aria-label": examTheme === "dark" ? L.themeToLight : L.themeToDark,
+        "aria-pressed": examTheme === "dark",
+        onClick: () => e.setQuiz({ ...t, examTheme: examTheme === "dark" ? "light" : "dark" }),
+        children: [
+          r.jsx("span", { "aria-hidden": "true", children: examTheme === "dark" ? "☀️" : "🌙" }),
+          r.jsx("span", { className: "usd-exam-theme-label", children: examTheme === "dark" ? L.light : L.dark })
         ]
       }),
       r.jsx("button", {
@@ -3477,7 +3538,7 @@ return r.jsxs("div",{className:"space-y-2.5",children:[r.jsxs("article",{classNa
     });
   }
 
-  return r.jsxs("div", { className: "usd-exam-shell", children: [
+  return r.jsxs("div", { className: "usd-exam-shell is-" + examTheme, children: [
     topbar,
     progress,
     timeWarning,
