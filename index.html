@@ -2731,7 +2731,6 @@ function usdReviewArchive(e){
       return r.jsxs("section",{className:"card p-4","aria-label":pt(set.date)+(set.bank?" 문제은행 선택":"")+" 복습문제",children:[
         r.jsxs("div",{className:"flex flex-wrap items-center gap-2",children:[
           r.jsx("span",{className:"chip",children:pt(set.date)}),
-          set.date===today&&r.jsx("span",{className:"chip !bg-[var(--amber-bg)] !text-[var(--amber)]",children:"오늘"}),
           set.bank&&r.jsx("span",{className:"chip",children:"선택 · 오늘 목표 % 제외"}),
           originMarks,
           r.jsx("span",{className:"ml-auto text-sm font-bold "+(done===qs.length&&qs.length?"text-[var(--good)]":"text-[var(--dim)]"),children:status})
@@ -3583,7 +3582,6 @@ function NS(e){let{quiz:t}=e,[a,n]=T.useState(!1);if(t.mode==="exam"&&!t.submitt
           "aria-label":label+" 오답 "+g.items.length+"개, 미복습 "+groupTodo+"개, 복습완료 "+groupDone+"개 "+(open?"접기":"펼치기"),
           onClick:()=>toggleDate(g.key),children:[
           r.jsx("span",{className:"whitespace-nowrap text-lg font-black",children:label}),
-          g.date===today&&r.jsx("span",{className:"chip shrink-0 !bg-[var(--amber-bg)] !text-[var(--amber)]",children:"오늘"}),
           groupTodo>0
             ?r.jsx("span",{className:"chip shrink-0 !bg-[var(--amber-bg)] !text-[var(--amber)]",children:"⏳ 미복습 "+groupTodo+"개"})
             :r.jsx("span",{className:"chip shrink-0 !bg-[var(--good-bg)] !text-[var(--good)]",children:"✅ 전부 복습완료"}),
