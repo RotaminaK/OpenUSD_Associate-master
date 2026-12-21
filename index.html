@@ -3128,7 +3128,8 @@ function pulledEndFor(e,assignments,from){
   return simulatedEnd;
 }
 function fy(e,t,a={}){
-let i=t<P?P:t,o=Pi.filter((p)=>!Nt(p,e));
+/* 남은 목표는 오늘부터만 나눈다. 지나간 날 배정(a)은 그대로 둔다. */
+let today=Dn(),i=[P,t,today].sort().pop(),o=Pi.filter((p)=>!Nt(p,e));
 if(i>Tt){
   let n={...a};
   n[i]=o.map((p)=>p.id);
@@ -3179,15 +3180,11 @@ function fp(e,t,a){let rv=dailyReviewTaskFor(t,a),n=[...(rv.questionIds.length?[
    기준으로 골라내 남은 목표를 앞당겨 다시 나눈다. 오늘 이미 한 목표는 오늘에 남긴다. */
 function Ct(e,t){if(!Nt(e,t))return null;if(e.kind==="manual")return t.plan?.manualDoneAt?.[e.id]??null;if(e.kind==="topic"&&e.topicId!==void 0){let s=t.completedState?.[String(e.topicId)];if(s?.in&&s.at)return Dn(new Date(s.at))}let a=0;for(let id of e.questionIds){let at=t.answered[id]?.at;if(at&&at>a)a=at}return a?Dn(new Date(a)):null}
 function Rp(e,t,a){
+/* 재배분은 오늘부터만 한다. 지나간 날 배정(a)은 그대로 두고,
+   앞당겨 끝낸 목표를 완료한 날(과거)에 소급해 넣지도 않는다. */
+let today=Dn();if(t<today&&today>=P)t=today;
 let s=e.plan,pin=new Set([...ny]),pinDate=(id)=>id==="final"||id==="supp-unit"?N(Ut,-2):Tt,c={...a},orig={};
 for(let[d,ids]of Object.entries(s?.assignments??{}))for(let id of ids)if(!(id in orig))orig[id]=d;
-for(let h of Pi){
-  let cd=Ct(h,e);
-  if(cd&&cd<t&&cd>=P&&(orig[h.id]??"")>=t){
-    c[cd]=[...(c[cd]??[])];
-    if(!c[cd].includes(h.id))c[cd].push(h.id);
-  }
-}
 let base={...c},keep=Pi.filter((h)=>!pin.has(h.id)&&Nt(h,e)&&(Ct(h,e)===t||((s?.assignments?.[t]??[]).includes(h.id)&&!(Ct(h,e)&&Ct(h,e)<t)))).map((h)=>h.id),rem=Pi.filter((h)=>!Nt(h,e)&&!pin.has(h.id)),pinBy={};
 for(let h of Pi)if(pin.has(h.id)){
   let d=null;
@@ -3276,9 +3273,29 @@ if(idx<rem.length){
 }
 return c;
 }
-function cp(e,t,a,n,i=Dn(),o=!1){let s=e.plan,l={};for(let[b,w]of Object.entries(s?.assignments??{}))if(b<t)l[b]=w;let c;if(t>Tt)c={...s?.assignments??{}};else if(t<=N(Ut,-3)){let pulled=Rp(e,t,l),overflow=Br(N(Ut,-2),Tt).some((d)=>(pulled[d]??[]).some((id)=>{let h=Zo.get(id);return h&&!ny.has(id)&&!Nt(h,e)}));c=overflow?fy(e,t,l):pulled}else c=o?Rp(e,t,l):fy(e,t,l);p=i,d=t===p?"오늘":t===N(p,1)?"내일":"다음 목표",y=mp(p,Ut),m=t>Tt?"내일은 시험일이에요. 새 목표는 잡지 않았으니 핵심만 가볍게 보세요.":`${d}(${pt(t)}) 목표: ${fp(c,t,e)}`,f=`${n}
+function cp(e,t,a,n,i=Dn(),o=!1){if(t<i&&i>=P)t=i;let s=e.plan,l={};for(let[b,w]of Object.entries(s?.assignments??{}))if(b<t)l[b]=w;let c;if(t>Tt)c={...s?.assignments??{}};else if(t<=N(Ut,-3)){let pulled=Rp(e,t,l),overflow=Br(N(Ut,-2),Tt).some((d)=>(pulled[d]??[]).some((id)=>{let h=Zo.get(id);return h&&!ny.has(id)&&!Nt(h,e)}));c=overflow?fy(e,t,l):pulled}else c=o?Rp(e,t,l):fy(e,t,l);p=i,d=t===p?"오늘":t===N(p,1)?"내일":"다음 목표",y=mp(p,Ut),m=t>Tt?"내일은 시험일이에요. 새 목표는 잡지 않았으니 핵심만 가볍게 보세요.":`${d}(${pt(t)}) 목표: ${fp(c,t,e)}`,f=`${n}
 ${m}
 전체 진행률 ${dt(Gr(e))}% · 시험까지 ${y>0?`D-${y}`:y===0?"오늘 시험일":"시험일이 지났어요"}. 하루 최소 2개는 유지하고, 마지막 이틀은 최종 모의·오답 복습 중심으로 가요.${phaseText(c,e,i)}`;return{assignments:c,notices:[gp(a,f),...s?.notices??[]].slice(0,50),manualDone:s?.manualDone??[],manualDoneAt:s?.manualDoneAt??{},lastChecked:p,lastSettled:s?.lastSettled,updatedAt:new Date().toISOString(),createdAt:s?.createdAt??new Date().toISOString(),...(s?.compAfterTopics?{compAfterTopics:s.compAfterTopics}:{}),...(s?.supersededNoticeIds?.length?{supersededNoticeIds:s.supersededNoticeIds}:{})}}function Ui(e){let t=e.map((a)=>a.label);return t.length>6?`${t.slice(0,6).join(" · ")} 외 ${t.length-6}개`:t.join(" · ")}function iy(e,t){let a=e.plan;if(!a)return null;let n=Dn(t);if(n<P||n>Ut)return null;let o=t.getHours()*60+t.getMinutes()>=my?n:N(n,-1);if(o>Tt)o=Tt;let s=a.lastSettled??N(a.lastChecked<n?a.lastChecked:n,-1),l=N(s,1)<P?P:N(s,1);
+/* 지나간 날은 다시 짜지 않는다. 잘못된 정산·재배분으로 아직 안 한 목표가
+   지나간 날에 들어가 오늘 이후 계획과 겹쳐 있으면, 지나간 날 쪽 복사본만
+   빼서 그날 계획을 원래대로 돌리고 목표는 오늘 이후에만 남긴다.
+   (예: 어제 끝낸 주제 10·11 뒤의 12. 페이로드가 어제 날짜에 다시 들어간 경우)
+   완료한 목표와, 지나간 날에만 있는 미달 목표(이월 표시)는 건드리지 않는다. */
+{
+  let futureIds=new Set();
+  for(let[d,ids]of Object.entries(a.assignments??{}))if(d>=n)for(let id of ids)futureIds.add(id);
+  let cleaned=null,removed=[];
+  for(let[d,ids]of Object.entries(a.assignments??{})){
+    if(d>=n)continue;
+    let keepIds=ids.filter((id)=>{
+      let g=Zo.get(id),drop=!!g&&!Nt(g,e)&&futureIds.has(id);
+      if(drop&&!removed.includes(g))removed.push(g);
+      return !drop;
+    });
+    if(keepIds.length!==ids.length){cleaned=cleaned??{...a.assignments};cleaned[d]=keepIds;}
+  }
+  if(cleaned)return{...a,assignments:cleaned,notices:[gp("🔄 지나간 날 계획을 바로잡았어요",`이미 지나간 날에 ${Ui(removed)}가 다시 들어가 있어 그날 계획에서 빼고, 오늘 이후 계획에만 남겼어요. 지나간 날은 다시 짜지 않고 남은 목표는 오늘부터 이어져요. 완료·풀이 기록은 그대로예요.`),...(a.notices??[])].slice(0,50),lastChecked:n,updatedAt:new Date().toISOString()};
+}
 /* 보충처럼 계획에 빠져 있는 목표가 있거나, 옛 단원별 전반/후반이 남아 있거나,
    단원별 있는 날에 주제가 2개 이상 붙어 있거나, 단원별이 혼자 잡혀 있는데
    같이 넣을 주제가 남아 있으면 한 번 다시 나눈다.
