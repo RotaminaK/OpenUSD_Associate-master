@@ -1058,7 +1058,18 @@ body:has(.usd-exam-shell) button[aria-label="학습 언어 전환"]{display:none
   function mergePlan(local, remote) {
     if (!local) return remote;
     if (!remote) return local;
-    function rank(p) { return (p.lastSettled || "0") + "|" + (p.lastChecked || "0") + "|" + (p.updatedAt || "0") + "|" + (p.createdAt || "0"); }
+    /* 계획 배정은 한쪽 것만 통째로 이긴다. 기준은 정산일 → 정정 시각 →
+       재배분 시각(updatedAt) 순이다. 뮤즈앱(개인용) 계획에는 updatedAt이
+       없어서, 시각이 있는 쪽을 무조건 최신으로 보면 링크 쪽 배정이 항상
+       이겨 뮤즈앱과 오늘 목표가 갈라졌다(기록은 동기화돼도 계획만 따로
+       남음). 시각 없는 계획은 뮤즈앱이 만든 것으로 보고 같은 정산일에서는
+       그쪽을 이기게 한다. 양쪽 다 시각이 있으면 최근 재배분이 이긴다. */
+    function rank(p) {
+      var stamp = typeof p.updatedAt === "string" && p.updatedAt ? p.updatedAt : "9999";
+      var corrected = String(typeof p.correctedAt === "number" ? p.correctedAt : 0).padStart(16, "0");
+      return (p.lastSettled || "0") + "|" + corrected + "|" + stamp + "|" +
+        (p.lastChecked || "0") + "|" + (p.createdAt || "0");
+    }
     var base = rank(remote) > rank(local) ? remote : local;
     /* 재정산으로 지운 미달 알림은 어느 쪽에 옛 복사본이 남아 있어도
        다시 넣지 않는다. */
@@ -1100,11 +1111,27 @@ body:has(.usd-exam-shell) button[aria-label="학습 언어 전환"]{display:none
       createdAt: local.createdAt < remote.createdAt ? local.createdAt : remote.createdAt
     };
     if (lastSettled) plan.lastSettled = lastSettled;
+    /* 정산 기록·정정 시각은 뮤즈앱과 같은 규칙으로 합쳐 남긴다. 버리면
+       잘못된 정산을 바로잡은 기록이 동기화 때마다 사라진다. */
+    var settlements = new Map();
+    [].concat(remote.settlements || [], local.settlements || []).forEach(function (st) {
+      if (!st || typeof st.through !== "string" || !Array.isArray(st.missedIds)) return;
+      var key = st.through + "|" + (st.noticeId || "");
+      var prev = settlements.get(key);
+      settlements.set(key, prev
+        ? Object.assign({}, prev, { corrected: prev.corrected || st.corrected }) : st);
+    });
+    if (settlements.size) plan.settlements = Array.from(settlements.values()).slice(-14);
+    var correctedAt = Math.max(
+      typeof local.correctedAt === "number" ? local.correctedAt : 0,
+      typeof remote.correctedAt === "number" ? remote.correctedAt : 0);
+    if (correctedAt) plan.correctedAt = correctedAt;
     if (supersededNoticeIds.length) plan.supersededNoticeIds = supersededNoticeIds;
     var compAfterTopics = base.compAfterTopics || local.compAfterTopics || remote.compAfterTopics;
     if (compAfterTopics) plan.compAfterTopics = compAfterTopics;
-    var updatedAt = [local.updatedAt || "", remote.updatedAt || ""].sort().pop();
-    if (updatedAt) plan.updatedAt = updatedAt;
+    /* 재배분 시각은 실제로 이긴 배정의 것을 그대로 남긴다. 양쪽 중 최신
+       시각을 붙이면 진 배정이 최신인 것처럼 보여 다음 병합이 뒤집힌다. */
+    if (typeof base.updatedAt === "string" && base.updatedAt) plan.updatedAt = base.updatedAt;
     return plan;
   }
   function sessionScore(s) {
@@ -2932,7 +2959,9 @@ function usdReviewArchive(e){
 
 /* 전체 종합 100문항은 주제별 공부를 모두 끝낸 뒤에 25문항씩 4세트로 푼다.
    주제 사이에 끼워 넣지 않는다. */
-var Pi=[...le.slice(0,7),lp("S1"),J(le,7),$a(1),J(le,8),J(le,9),J(le,10),J(le,11),J(le,12),J(le,13),J(le,14),J(le,15),$a(2),J(le,16),J(le,17),J(le,18),lp("S2"),J(le,19),J(le,20),J(le,21),J(le,22),J(le,23),$a(3),J(le,24),J(le,25),J(le,26),J(le,27),lp("S3"),J(le,28),J(le,29),$a(4),Ir(0),Ir(1),Ir(2),Ir(3),{id:"final",kind:"final",label:"최종 모의고사",detail:"60문항 · 60분 실전 모드",weight:2,quizTitle:"최종 모의고사 60문항",questionIds:ve("final").map((e)=>e.id)},{id:"supp-unit",kind:"quiz",label:"보충 단원 종합",detail:"15문항",weight:0.6,quizTitle:"보충 단원 종합 15문항",questionIds:ve("supp-unit").map((e)=>e.id)},{id:"wrong-review",kind:"manual",manualKind:"wrong",label:"오답노트 재풀이",detail:"틀린 문제 다시 풀기",weight:0.4,questionIds:[]},{id:"weak-review",kind:"manual",manualKind:"weak",label:"약한 도메인 복습",detail:"핵심 카드·함정 위주로 가볍게",weight:0.4,questionIds:[]}],Zo=new Map(Pi.map((e)=>[e.id,e])),ny=new Set(["final","supp-unit","wrong-review","weak-review"]),AS={[N(P,0)]:["topic-0","topic-1"],[N(P,1)]:["topic-2","topic-3","topic-4"],[N(P,2)]:["topic-5","topic-6","supp-S1"],[N(P,3)]:["topic-7","unit-1"],[N(P,4)]:["topic-8","topic-9","topic-10"],[N(P,5)]:["topic-11","topic-12","topic-13"],[N(P,6)]:["topic-14","topic-15"],[N(P,7)]:["unit-2","topic-16"],[N(P,8)]:["topic-17","topic-18","supp-S2"],[N(P,9)]:["topic-19","topic-20","topic-21"],[N(P,10)]:["topic-22","topic-23"],[N(P,11)]:["unit-3","topic-24"],[N(P,12)]:["topic-25","topic-26","topic-27"],[N(P,13)]:["supp-S3","topic-28"],[N(P,14)]:["topic-29","unit-4"],[N(P,15)]:["comp-1","comp-2"],[N(P,16)]:["comp-3","comp-4"],[N(P,17)]:["supp-unit"],[N(P,18)]:["final"],[N(P,19)]:["wrong-review","weak-review"]};function Nt(e,t){if(e.kind==="manual")return t.plan?.manualDone.includes(e.id)??!1;if(e.kind==="topic"&&e.topicId!==void 0&&t.completed.includes(e.topicId))return!0;return e.questionIds.length>0&&e.questionIds.every((a)=>t.answered[a])}function hy(e,t){return e.questionIds.filter((a)=>t.answered[a]).length}function kS(e,t){if(Nt(e,t))return 1;if(!e.questionIds.length)return 0;return hy(e,t)/e.questionIds.length}function hp(e,t){let a=e.reduce((i,o)=>i+o.weight,0);if(!a)return 100;return e.reduce((i,o)=>i+o.weight*kS(o,t),0)/a*100}function Gr(e){return hp(Pi,e)}function dt(e){let t=Math.round(e*10)/10;return Number.isInteger(t)?`${t}`:t.toFixed(1)}/* 하루 최소 2개가 원칙이다. 전날 더 했다고 다음 날을 1개로 줄이지 않고
+var Pi=[...le.slice(0,7),lp("S1"),J(le,7),$a(1),J(le,8),J(le,9),J(le,10),J(le,11),J(le,12),J(le,13),J(le,14),J(le,15),$a(2),J(le,16),J(le,17),J(le,18),lp("S2"),J(le,19),J(le,20),J(le,21),J(le,22),J(le,23),$a(3),J(le,24),J(le,25),J(le,26),J(le,27),lp("S3"),J(le,28),J(le,29),$a(4),Ir(0),Ir(1),Ir(2),Ir(3),{id:"final",kind:"final",label:"최종 모의고사",detail:"60문항 · 60분 실전 모드",weight:2,quizTitle:"최종 모의고사 60문항",questionIds:ve("final").map((e)=>e.id)},{id:"supp-unit",kind:"quiz",label:"보충 단원 종합",detail:"15문항",weight:0.6,quizTitle:"보충 단원 종합 15문항",questionIds:ve("supp-unit").map((e)=>e.id)},{id:"wrong-review",kind:"manual",manualKind:"wrong",label:"오답노트 재풀이",detail:"틀린 문제 다시 풀기",weight:0.4,questionIds:[]},{id:"weak-review",kind:"manual",manualKind:"weak",label:"약한 도메인 복습",detail:"핵심 카드·함정 위주로 가볍게",weight:0.4,questionIds:[]}],Zo=new Map(Pi.map((e)=>[e.id,e])),ny=new Set(["final","supp-unit","wrong-review","weak-review"]),/* 기준 일정은 뮤즈앱(개인용)과 같은 배정이다. 처음 계획부터 다르면
+   동기화해도 오늘 목표가 갈라진다. 시작일+0~19일(시험 전날까지). */
+AS={[N(P,0)]:["topic-0","topic-1"],[N(P,1)]:["topic-2","topic-3"],[N(P,2)]:["topic-4","topic-5"],[N(P,3)]:["topic-6","supp-S1"],[N(P,4)]:["topic-7","unit-1"],[N(P,5)]:["topic-8","topic-9","topic-10"],[N(P,6)]:["topic-11","topic-12","topic-13"],[N(P,7)]:["topic-14","topic-15"],[N(P,8)]:["unit-2","topic-16"],[N(P,9)]:["topic-17","topic-18"],[N(P,10)]:["supp-S2","topic-19"],[N(P,11)]:["topic-20","topic-21","topic-22"],[N(P,12)]:["topic-23","unit-3"],[N(P,13)]:["topic-24","topic-25","topic-26"],[N(P,14)]:["topic-27","supp-S3","topic-28"],[N(P,15)]:["topic-29","unit-4"],[N(P,16)]:["comp-1","comp-2"],[N(P,17)]:["comp-3","comp-4"],[N(P,18)]:["final"],[N(P,19)]:["supp-unit","wrong-review","weak-review"]};function Nt(e,t){if(e.kind==="manual")return t.plan?.manualDone.includes(e.id)??!1;if(e.kind==="topic"&&e.topicId!==void 0&&t.completed.includes(e.topicId))return!0;return e.questionIds.length>0&&e.questionIds.every((a)=>t.answered[a])}function hy(e,t){return e.questionIds.filter((a)=>t.answered[a]).length}function kS(e,t){if(Nt(e,t))return 1;if(!e.questionIds.length)return 0;return hy(e,t)/e.questionIds.length}function hp(e,t){let a=e.reduce((i,o)=>i+o.weight,0);if(!a)return 100;return e.reduce((i,o)=>i+o.weight*kS(o,t),0)/a*100}function Gr(e){return hp(Pi,e)}function dt(e){let t=Math.round(e*10)/10;return Number.isInteger(t)?`${t}`:t.toFixed(1)}/* 하루 최소 2개가 원칙이다. 전날 더 했다고 다음 날을 1개로 줄이지 않고
    남은 목표를 앞당긴다. 다만 종합(25문항)·모의고사처럼 양이 많은 목표가
    그날 첫 목표면 1개만 해도 된다. 남은 목표가 그날로 끝나면 1개일 수 있다. */
 function isHeavy(e){return e.questionIds.length>=25}
@@ -3162,7 +3191,7 @@ let attempt=(boost)=>{
     if(left.length)n[Tt]=[...(n[Tt]??[]),...left.map((p)=>p.id)];
   }
   for(let p of l){
-    let d=p.id==="final"||p.id==="supp-unit"?N(Ut,-2):Tt,y=i>d?i:d;
+    let d=p.id==="final"?N(Ut,-2):Tt,y=i>d?i:d;
     n[y]=[...n[y]??[],p.id];
   }
   return n;
@@ -3183,7 +3212,7 @@ function Rp(e,t,a){
 /* 재배분은 오늘부터만 한다. 지나간 날 배정(a)은 그대로 두고,
    앞당겨 끝낸 목표를 완료한 날(과거)에 소급해 넣지도 않는다. */
 let today=Dn();if(t<today&&today>=P)t=today;
-let s=e.plan,pin=new Set([...ny]),pinDate=(id)=>id==="final"||id==="supp-unit"?N(Ut,-2):Tt,c={...a},orig={};
+let s=e.plan,pin=new Set([...ny]),pinDate=(id)=>id==="final"?N(Ut,-2):Tt,c={...a},orig={};
 for(let[d,ids]of Object.entries(s?.assignments??{}))for(let id of ids)if(!(id in orig))orig[id]=d;
 let base={...c},keep=Pi.filter((h)=>!pin.has(h.id)&&Nt(h,e)&&(Ct(h,e)===t||((s?.assignments?.[t]??[]).includes(h.id)&&!(Ct(h,e)&&Ct(h,e)<t)))).map((h)=>h.id),rem=Pi.filter((h)=>!Nt(h,e)&&!pin.has(h.id)),pinBy={};
 for(let h of Pi)if(pin.has(h.id)){
@@ -3275,7 +3304,7 @@ return c;
 }
 function cp(e,t,a,n,i=Dn(),o=!1){if(t<i&&i>=P)t=i;let s=e.plan,l={};for(let[b,w]of Object.entries(s?.assignments??{}))if(b<t)l[b]=w;let c;if(t>Tt)c={...s?.assignments??{}};else if(t<=N(Ut,-3)){let pulled=Rp(e,t,l),overflow=Br(N(Ut,-2),Tt).some((d)=>(pulled[d]??[]).some((id)=>{let h=Zo.get(id);return h&&!ny.has(id)&&!Nt(h,e)}));c=overflow?fy(e,t,l):pulled}else c=o?Rp(e,t,l):fy(e,t,l);p=i,d=t===p?"오늘":t===N(p,1)?"내일":"다음 목표",y=mp(p,Ut),m=t>Tt?"내일은 시험일이에요. 새 목표는 잡지 않았으니 핵심만 가볍게 보세요.":`${d}(${pt(t)}) 목표: ${fp(c,t,e)}`,f=`${n}
 ${m}
-전체 진행률 ${dt(Gr(e))}% · 시험까지 ${y>0?`D-${y}`:y===0?"오늘 시험일":"시험일이 지났어요"}. 하루 최소 2개는 유지하고, 마지막 이틀은 최종 모의·오답 복습 중심으로 가요.${phaseText(c,e,i)}`;return{assignments:c,notices:[gp(a,f),...s?.notices??[]].slice(0,50),manualDone:s?.manualDone??[],manualDoneAt:s?.manualDoneAt??{},lastChecked:p,lastSettled:s?.lastSettled,updatedAt:new Date().toISOString(),createdAt:s?.createdAt??new Date().toISOString(),...(s?.compAfterTopics?{compAfterTopics:s.compAfterTopics}:{}),...(s?.supersededNoticeIds?.length?{supersededNoticeIds:s.supersededNoticeIds}:{})}}function Ui(e){let t=e.map((a)=>a.label);return t.length>6?`${t.slice(0,6).join(" · ")} 외 ${t.length-6}개`:t.join(" · ")}function iy(e,t){let a=e.plan;if(!a)return null;let n=Dn(t);if(n<P||n>Ut)return null;let o=t.getHours()*60+t.getMinutes()>=my?n:N(n,-1);if(o>Tt)o=Tt;let s=a.lastSettled??N(a.lastChecked<n?a.lastChecked:n,-1),l=N(s,1)<P?P:N(s,1);
+전체 진행률 ${dt(Gr(e))}% · 시험까지 ${y>0?`D-${y}`:y===0?"오늘 시험일":"시험일이 지났어요"}. 하루 최소 2개는 유지하고, 마지막 이틀은 최종 모의·오답 복습 중심으로 가요.${phaseText(c,e,i)}`;return{assignments:c,notices:[gp(a,f),...s?.notices??[]].slice(0,50),manualDone:s?.manualDone??[],manualDoneAt:s?.manualDoneAt??{},lastChecked:p,lastSettled:s?.lastSettled,updatedAt:new Date().toISOString(),createdAt:s?.createdAt??new Date().toISOString(),...(s?.compAfterTopics?{compAfterTopics:s.compAfterTopics}:{}),...(s?.supersededNoticeIds?.length?{supersededNoticeIds:s.supersededNoticeIds}:{}),...(s?.settlements?.length?{settlements:s.settlements}:{}),...(s?.correctedAt?{correctedAt:s.correctedAt}:{})}}function Ui(e){let t=e.map((a)=>a.label);return t.length>6?`${t.slice(0,6).join(" · ")} 외 ${t.length-6}개`:t.join(" · ")}function iy(e,t){let a=e.plan;if(!a)return null;let n=Dn(t);if(n<P||n>Ut)return null;let o=t.getHours()*60+t.getMinutes()>=my?n:N(n,-1);if(o>Tt)o=Tt;let s=a.lastSettled??N(a.lastChecked<n?a.lastChecked:n,-1),l=N(s,1)<P?P:N(s,1);
 /* 지나간 날은 다시 짜지 않는다. 잘못된 정산·재배분으로 아직 안 한 목표가
    지나간 날에 들어가 오늘 이후 계획과 겹쳐 있으면, 지나간 날 쪽 복사본만
    빼서 그날 계획을 원래대로 돌리고 목표는 오늘 이후에만 남긴다.
