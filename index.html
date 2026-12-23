@@ -185,7 +185,11 @@ body:has(.usd-exam-shell) button[aria-label="학습 언어 전환"]{display:none
   [data-generated-space-root] .fixed{-webkit-transform:translate3d(0,0,0);transform:translate3d(0,0,0)}
 }
 </style>
-  <link rel="manifest" href="manifest-v2.webmanifest"><meta name="theme-color" content="#000000"><link rel="apple-touch-icon" href="icon-192.png"></head>
+  <link rel="manifest" href="manifest-v2.webmanifest">
+<meta name="theme-color" content="#000000">
+<link rel="apple-touch-icon" href="icon-192.png">
+<script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js')}</script>
+</head>
   <body>
     <div data-generated-space-root=""></div>
 <style>
@@ -3186,8 +3190,11 @@ function phaseText(assignments,e,from){
    - 시험 전날(Tt)은 비우고, 남은 목표는 시험 이틀 전(N(Ut,-2))까지 나눈다.
    - 하루 상한 2개가 원칙이다. 복습문제풀기는 배정에 넣지 않으므로
      이 개수 계산에서 제외된다.
-   - 하루 2개씩 해도 시험 이틀 전에 끝나면 뒤 날짜는 비운다.
-     1개씩 억지로 늘려 종료일을 맞추지 않는다.
+   - 오늘부터 하루 2개씩 앞 날짜부터 채운다. 종료일을 시험 이틀 전에
+     맞추려고 중간 날짜를 1개로 비우지 않는다. 1개짜리 가벼운 날이
+     생기면 가능한 가장 뒤 날짜에 두고, 하루 2개씩 해도 시험 이틀 전에
+     끝나면 그 뒤 날짜는 비운다. 공휴일·주말이라고 가벼운 날을
+     앞당기지 않는다.
    - 기간이 짧아 하루 2개로 못 끝내면, 시험 이틀 전까지 끝나는
      최소 상한으로 올리고 그 기간 전체에 펴서 나눈다.
    - 단원별 날은 주제/보충 1개와 함께 총 2개, 전체 종합은 주제별 공부
@@ -3218,24 +3225,38 @@ function planGroupValid(group,cap,remainingSeq){
   }
   return group.every((g)=>g.kind==="topic"||g.kind==="supp");
 }
+/* 보조 비용이다. 앞채움(1개짜리 날을 가능한 뒤로)은 distributePlan의
+   날짜별 부족분 비교가 먼저 정하고, 여기서는 같은 모양 안에서만
+   단원별 혼자·최종 모의고사 짝·상한 초과 날의 위치를 가른다.
+   공휴일·주말이라고 1개짜리 날을 싸게 치지 않는다. */
 function planGroupCost(group,date,dayIdx,isFirst,remainingAfter){
   let size=group.length,cost=0;
   let dow=Ti(date).getDay();
   let lightDay=Qr.has(date)||dow===0||dow===6;
-  let singleCost=Qr.has(date)?25:(dow===0||dow===6)?32:60;
   if(size>2)cost+=(size-2)*100+(lightDay?30:0)+dayIdx*0.01;
   if(size===1){
     if(group.some(isUnit))cost+=1000;
     else if(group.some((g)=>g.id==="final"))cost+=5;
     else if(group.some(isComp))cost+=20;
-    else cost+=singleCost;
-    /* 오늘은 남은 목표가 있으면 2개를 채우는 쪽을 우선한다.
-       복습문제풀기는 이 개수에 넣지 않는다. */
+    else cost+=60;
     if(isFirst&&remainingAfter>0)cost+=50;
   }
-  /* 최종 모의고사는 자리가 있으면 혼자 두는 쪽을 우선한다. */
   if(size>1&&group.some((g)=>g.id==="final"))cost+=90;
   return cost;
+}
+/* 배정 후보 비교: 단원별 혼자 남는 날이 적은 쪽, 그다음 날짜별
+   부족분(2개에 못 미치는 정도)을 앞 날짜부터 비교해 앞을 먼저
+   채우는 쪽, 마지막으로 보조 비용이 적은 쪽을 고른다. 부족분
+   비교 덕분에 1개짜리 날은 규칙상 가능한 가장 뒤로 밀린다. */
+function planResultBetter(a,b){
+  if(!b)return true;
+  if(a.unitAlone!==b.unitAlone)return a.unitAlone<b.unitAlone;
+  let len=Math.max(a.deficits.length,b.deficits.length);
+  for(let i=0;i<len;i++){
+    let x=a.deficits[i]??0,y=b.deficits[i]??0;
+    if(x!==y)return x<y;
+  }
+  return a.cost<b.cost-1e-9;
 }
 /* 남은 목표를 날짜별 그룹으로 나눈다. keep은 오늘 이미 완료한 목표라
    오늘 그룹에 고정하고, 그만큼 오늘 새로 넣을 개수를 줄인다. */
@@ -3251,13 +3272,16 @@ function distributePlan(remaining,from,keep=[]){
     let solve=(pos,dayIdx)=>{
       if(pos>=seq.length){
         if(dayIdx===0&&keep.length){
-          return{cost:planGroupCost(keep,days[0],0,true,0),
+          return{unitAlone:isUnitAlone(keep)?1:0,
+            deficits:[Math.max(0,2-keep.length)],
+            cost:planGroupCost(keep,days[0],0,true,0),
             groups:[keep.map((g)=>g.id)]};
         }
         /* 상한을 올려야 했던 경우에만 종료일을 시험 이틀 전에 맞춰
-           펴고, 하루 2개로 충분하면 일찍 끝나고 뒤를 비운다. */
+           펴고, 하루 2개로 충분하면 일찍 끝나고 뒤를 비운다.
+           끝난 뒤 날짜는 부족분 0으로 쳐서 빈 날짜를 벌하지 않는다. */
         let unused=available-dayIdx;
-        return{cost:cap>2?unused*80:0,groups:[]};
+        return{unitAlone:0,deficits:[],cost:cap>2?unused*80:0,groups:[]};
       }
       if(dayIdx>=available)return null;
       let key=pos+"|"+dayIdx;
@@ -3272,11 +3296,12 @@ function distributePlan(remaining,from,keep=[]){
            !planGroupValid(group,cap,seq.slice(pos)))continue;
         let rest=solve(pos+k,dayIdx+1);
         if(!rest)continue;
-        let cost=planGroupCost(group,days[dayIdx],dayIdx,dayIdx===0,
-          seq.length-pos-k)+rest.cost;
-        if(!best||cost<best.cost-1e-9){
-          best={cost,groups:[group.map((g)=>g.id),...rest.groups]};
-        }
+        let cand={unitAlone:(isUnitAlone(group)?1:0)+rest.unitAlone,
+          deficits:[Math.max(0,2-group.length),...rest.deficits],
+          cost:planGroupCost(group,days[dayIdx],dayIdx,dayIdx===0,
+            seq.length-pos-k)+rest.cost,
+          groups:[group.map((g)=>g.id),...rest.groups]};
+        if(planResultBetter(cand,best))best=cand;
       }
       memo.set(key,best);
       return best;
@@ -3361,19 +3386,21 @@ groups.forEach((ids,i)=>{
 for(let[d,ids]of Object.entries(unknownBy))out[d]=[...ids,...(out[d]??[])];
 return out;
 }
-/* 이미 만들어진 계획이 새 기준(시험 전날 비움·시험 이틀 전까지·하루
-   상한 2개)에서 벗어나 있으면 다시 나눠야 한다.
+/* 이미 만들어진 계획이 기준(시험 전날 비움·시험 이틀 전까지·하루
+   상한 2개·앞 날짜부터 2개씩 채움)에서 벗어나 있으면 다시 나눠야 한다.
    실제로 재배분한 결과와 다를 때만 true라서, 재배분 뒤에는 다시
    걸리지 않는다. 복습문제풀기는 배정에 없어 개수에서 제외된다. */
 function planShapeNeedsSpread(e,assignments,from){
   let end=planEndDate();
   if(from>end)return false;
-  let days=Br(from,end),counts={},incomplete=[],last=null,maxCount=0;
+  let days=Br(from,end),counts={},assignedCounts={},incomplete=[],
+    last=null,maxCount=0;
   for(let[d,ids]of Object.entries(assignments??{})){
     if(d<from)continue;
     let known=ids.map((id)=>Zo.get(id)).filter(Boolean);
     let active=known.filter((g)=>!Nt(g,e)||Ct(g,e)===from);
     counts[d]=active.length;
+    assignedCounts[d]=known.length;
     if(active.length>maxCount)maxCount=active.length;
     for(let g of known)if(!Nt(g,e)){
       incomplete.push(g);
@@ -3388,8 +3415,19 @@ function planShapeNeedsSpread(e,assignments,from){
   if(maxCount>Math.max(2,Math.ceil(totalActive/days.length)+1))violation=true;
   if(maxCount>2&&days.some((d)=>d<last&&!(counts[d]>0)))violation=true;
   if(totalActive>2*days.length&&last<end)violation=true;
-  /* 계획된 1개짜리 날(공휴일·주말 등)은 그날이 돼도 그대로 둔다.
-     오늘 목표가 아예 비어 있는데 남은 목표가 있을 때만 다시 나눈다. */
+  /* 앞채움 위반: 앞에 1개짜리 날이 있는데 뒤에 2개짜리 날이 있거나,
+     앞에 빈 날이 있는데 뒤에 목표가 남아 있으면 다시 나눈다.
+     전체 종합 1세트 뒤에 마지막 복습 짝이 오는 것처럼 규칙상
+     어쩔 수 없는 모양은 재배분 결과와 같아 아래 비교에서 걸러진다.
+     배정 개수 기준이라 앞당겨 완료한 목표 때문에 다시 나누지 않는다. */
+  for(let i=0;i<days.length&&!violation;i++){
+    let here=assignedCounts[days[i]]??0;
+    if(here>=2)continue;
+    let laterMax=0;
+    for(let j=i+1;j<days.length;j++)
+      laterMax=Math.max(laterMax,assignedCounts[days[j]]??0);
+    if(laterMax>=2||(here===0&&laterMax>=1))violation=true;
+  }
   let todayCount=counts[from]??0;
   if(todayCount===0&&incomplete.length)violation=true;
   if(!violation)return false;
@@ -3402,7 +3440,7 @@ function planShapeNeedsSpread(e,assignments,from){
 }
 function cp(e,t,a,n,i=Dn(),o=!1){if(t<i&&i>=P)t=i;let s=e.plan,l={};for(let[b,w]of Object.entries(s?.assignments??{}))if(b<t)l[b]=w;let c=t>Tt?{...s?.assignments??{}}:Rp(e,t,l);p=i,d=t===p?"오늘":t===N(p,1)?"내일":"다음 목표",y=mp(p,Ut),m=t>Tt?"내일은 시험일이에요. 새 목표는 잡지 않았으니 핵심만 가볍게 보세요.":`${d}(${pt(t)}) 목표: ${fp(c,t,e)}`,f=`${n}
 ${m}
-전체 진행률 ${dt(Gr(e))}% · 시험까지 ${y>0?`D-${y}`:y===0?"오늘 시험일":"시험일이 지났어요"}. ${(()=>{let mx=0;for(let[d,ids]of Object.entries(c))if(d>=t&&d<=planEndDate())mx=Math.max(mx,ids.filter((id)=>Zo.has(id)).length);return mx>2?"기간이 짧아 하루 2개를 넘는 날이 있지만, 시험 이틀 전까지 마치도록 나눴어요. 시험 전날은 비워요.":"시험 전날은 비우고, 시험 이틀 전까지 하루 최대 2개씩 나눠요. 복습문제풀기는 이 개수에 넣지 않아요."})()}${phaseText(c,e,i)}`;return{assignments:c,notices:[gp(a,f),...s?.notices??[]].slice(0,50),manualDone:s?.manualDone??[],manualDoneAt:s?.manualDoneAt??{},lastChecked:p,lastSettled:s?.lastSettled,updatedAt:new Date().toISOString(),createdAt:s?.createdAt??new Date().toISOString(),...(s?.compAfterTopics?{compAfterTopics:s.compAfterTopics}:{}),...(s?.supersededNoticeIds?.length?{supersededNoticeIds:s.supersededNoticeIds}:{}),...(s?.settlements?.length?{settlements:s.settlements}:{}),...(s?.correctedAt?{correctedAt:s.correctedAt}:{})}}function Ui(e){let t=e.map((a)=>a.label);return t.length>6?`${t.slice(0,6).join(" · ")} 외 ${t.length-6}개`:t.join(" · ")}function iy(e,t){let a=e.plan;if(!a)return null;let n=Dn(t);if(n<P||n>Ut)return null;let o=t.getHours()*60+t.getMinutes()>=my?n:N(n,-1);if(o>Tt)o=Tt;let s=a.lastSettled??N(a.lastChecked<n?a.lastChecked:n,-1),l=N(s,1)<P?P:N(s,1);
+전체 진행률 ${dt(Gr(e))}% · 시험까지 ${y>0?`D-${y}`:y===0?"오늘 시험일":"시험일이 지났어요"}. ${(()=>{let mx=0;for(let[d,ids]of Object.entries(c))if(d>=t&&d<=planEndDate())mx=Math.max(mx,ids.filter((id)=>Zo.has(id)).length);return mx>2?"기간이 짧아 하루 2개를 넘는 날이 있지만, 시험 이틀 전까지 마치도록 나눴어요. 시험 전날은 비워요.":"시험 전날은 비우고, 시험 이틀 전까지 하루 2개씩 앞 날짜부터 채워요. 복습문제풀기는 이 개수에 넣지 않아요."})()}${phaseText(c,e,i)}`;return{assignments:c,notices:[gp(a,f),...s?.notices??[]].slice(0,50),manualDone:s?.manualDone??[],manualDoneAt:s?.manualDoneAt??{},lastChecked:p,lastSettled:s?.lastSettled,updatedAt:new Date().toISOString(),createdAt:s?.createdAt??new Date().toISOString(),...(s?.compAfterTopics?{compAfterTopics:s.compAfterTopics}:{}),...(s?.supersededNoticeIds?.length?{supersededNoticeIds:s.supersededNoticeIds}:{}),...(s?.settlements?.length?{settlements:s.settlements}:{}),...(s?.correctedAt?{correctedAt:s.correctedAt}:{})}}function Ui(e){let t=e.map((a)=>a.label);return t.length>6?`${t.slice(0,6).join(" · ")} 외 ${t.length-6}개`:t.join(" · ")}function iy(e,t){let a=e.plan;if(!a)return null;let n=Dn(t);if(n<P||n>Ut)return null;let o=t.getHours()*60+t.getMinutes()>=my?n:N(n,-1);if(o>Tt)o=Tt;let s=a.lastSettled??N(a.lastChecked<n?a.lastChecked:n,-1),l=N(s,1)<P?P:N(s,1);
 /* 지나간 날은 다시 짜지 않는다. 잘못된 정산·재배분으로 아직 안 한 목표가
    지나간 날에 들어가 오늘 이후 계획과 겹쳐 있으면, 지나간 날 쪽 복사본만
    빼서 그날 계획을 원래대로 돌리고 목표는 오늘 이후에만 남긴다.
@@ -3465,7 +3503,7 @@ if(n<=Tt){
     planShapeNeedsSpread(e,a.assignments,n);
   if(missing.length||staleUnit||misplaced||shapeSpread){
     let moved=shapeSpread
-      ?cp(e,n,"🔄 날짜별 계획을 시험 이틀 전까지로 다시 폈어요","시험 전날은 비우고, 남은 목표를 오늘부터 시험 이틀 전까지 하루 최대 2개씩 나눴어요. 하루 2개씩 해도 그 전에 끝나면 뒤 날짜는 비워둬요. 복습문제풀기는 이 개수에 넣지 않아요. 이미 완료한 목표와 지나간 날짜 계획은 그대로예요.",n,!0)
+      ?cp(e,n,"🔄 날짜별 계획을 시험 이틀 전까지로 다시 폈어요","시험 전날은 비우고, 남은 목표를 오늘부터 하루 2개씩 앞 날짜부터 채웠어요. 1개짜리 날이 생기면 가능한 가장 뒤에 두고, 그 전에 끝나면 뒤 날짜는 비워둬요. 복습문제풀기는 이 개수에 넣지 않아요. 이미 완료한 목표와 지나간 날짜 계획은 그대로예요.",n,!0)
       :cp(e,n,"🔄 보충·단원별 계획을 다시 맞췄어요","보충 S1~S3가 날짜별 계획에 들어가도록 확인하고, 단원별은 전반/후반 15문항씩 나누지 않고 30문항을 한 번에 풀도록 다시 나눴어요. 단원별이 있는 날은 주제/보충 하나를 같이 넣어요. 단원이 먼저 오면 다음 주제 하나를 같은 날에 넣고, 뒤에 주제가 없는 마지막 단원은 앞 주제와 같이 넣어요. 이미 푼 기록은 그대로예요.",n,!0);
     return{...moved,compAfterTopics:compSignature(moved.assignments),lastSettled:o<l?s:o};
   }
@@ -3545,7 +3583,7 @@ if(s>=P&&n<=Tt){
     return{...corrected,supersededNoticeIds:superseded,lastSettled:s};
   }
 }
-if(o<l){let m=new Map;for(let[g,S]of Object.entries(a.assignments))for(let D of S)if(!m.has(D)||g>m.get(D))m.set(D,g);let st=Pi.filter((g)=>Nt(g,e)&&(m.get(g.id)??"")>=n&&Ct(g,e)&&Ct(g,e)<n);if(st.length&&n<=Tt)return{...cp(e,n,"\uD83D\uDD04 오늘 목표를 다시 맞췄어요",`이미 완료한 목표(${Ui(st)})가 오늘 목표에 남아 있어, 완료 기록을 반영해 남은 목표를 오늘부터 다시 나눴어요. 완료한 학습 기록은 그대로예요.`,n,!0),lastSettled:s};if(planShapeNeedsSpread(e,a.assignments,n))return{...cp(e,n,"\uD83D\uDD04 날짜별 계획을 시험 이틀 전까지로 다시 폈어요","시험 전날은 비우고, 남은 목표를 오늘부터 시험 이틀 전까지 하루 최대 2개씩 나눴어요. 하루 2개씩 해도 그 전에 끝나면 뒤 날짜는 비워둬요. 복습문제풀기는 이 개수에 넣지 않아요. 이미 완료한 목표와 지나간 날짜 계획은 그대로예요.",n,!0),lastSettled:s};return a.lastSettled===void 0&&s>=N(P,-1)?{...a,lastSettled:s}:null}let c=Br(l,o),p=[...new Set(c.flatMap((g)=>a.assignments[g]??[]))],d=[...p.map((g)=>Zo.get(g)).filter((g)=>!!g),...c.flatMap((g)=>[dailyReviewTaskFor(g,e),extraReviewTaskFor(g,e)]).filter((g)=>g.questionIds.length)],y=d.filter((g)=>!Nt(g,e)),m=new Map;for(let[g,S]of Object.entries(a.assignments))for(let D of S)if(!m.has(D)||g>m.get(D))m.set(D,g);let f=Pi.filter((g)=>Nt(g,e)&&(m.get(g.id)??"")>o&&(!p.includes(g.id)||(Ct(g,e)&&Ct(g,e)<=o))),b=o===n?N(n,1):n,w=c.length===1?pt(o):`${pt(l)}~${pt(o)}`,E=o===n?"오늘":"그날";if(y.length){let g=`자정 기준으로 ${w} 목표 중 ${y.length}개를 못 채웠어요. 못 채운 목표: ${Ui(y)}.${f.length?` 앞당겨 한 목표(${Ui(f)})도 반영해서`:""} 남은 분량은 시험 이틀 전까지 하루 최대 2개씩 다시 나눴어요. 시험 전날은 비워요.`;return{...cp(e,b,"\uD83D\uDD04 목표를 다시 나눴어요",g,n),lastSettled:o}}if(f.length){let g=d.length?`자정 기준으로 ${E} 목표(${Ui(d)})를 모두 마치고, 앞으로 할 목표 ${f.length}개(${Ui(f)})까지 앞당겨 했어요. 남은 목표는 시험 이틀 전까지 하루 최대 2개씩 다시 나눴어요. 하루 2개씩 해도 그 전에 끝나면 뒤 날짜는 비워둬요. \uD83C\uDF89`:`자정 기준으로 정해진 목표가 없는 날이었는데도 앞으로 할 목표 ${f.length}개(${Ui(f)})를 앞당겨 했어요. 남은 목표는 시험 이틀 전까지 하루 최대 2개씩 다시 나눴어요. 하루 2개씩 해도 그 전에 끝나면 뒤 날짜는 비워둬요. \uD83C\uDF89`;return{...cp(e,b,`\uD83C\uDF89 ${E} 목표보다 더 많이 했어요!`,g,n,!0),lastSettled:o}}let needSpread=planShapeNeedsSpread(e,a.assignments,b);if(!d.length)return needSpread?{...cp(e,b,"\uD83D\uDD04 날짜별 계획을 시험 이틀 전까지로 다시 폈어요","시험 전날은 비우고, 남은 목표를 시험 이틀 전까지 하루 최대 2개씩 나눴어요. 하루 2개씩 해도 그 전에 끝나면 뒤 날짜는 비워둬요. 복습문제풀기는 이 개수에 넣지 않아요.",n,!0),lastSettled:o}:{...a,lastSettled:o};if(needSpread)return{...cp(e,b,`✅ ${E} 목표 달성!`,`자정 기준으로 ${w} 목표(${Ui(d)})를 모두 채웠어요. 남은 목표는 시험 전날을 비우고 시험 이틀 전까지 하루 최대 2개씩 다시 나눴어요.`,n,!0),lastSettled:o};let h=b>Tt?"내일은 시험일이에요. 핵심 카드와 자주 틀리는 함정만 가볍게 보세요.":`${b===n?"오늘":"내일"}(${pt(b)}) 목표: ${fp(a.assignments,b,e)}`,u=gp(`✅ ${E} 목표 달성!`,`자정 기준으로 ${w} 목표(${Ui(d)})를 모두 채웠어요.
+if(o<l){let m=new Map;for(let[g,S]of Object.entries(a.assignments))for(let D of S)if(!m.has(D)||g>m.get(D))m.set(D,g);let st=Pi.filter((g)=>Nt(g,e)&&(m.get(g.id)??"")>=n&&Ct(g,e)&&Ct(g,e)<n);if(st.length&&n<=Tt)return{...cp(e,n,"\uD83D\uDD04 오늘 목표를 다시 맞췄어요",`이미 완료한 목표(${Ui(st)})가 오늘 목표에 남아 있어, 완료 기록을 반영해 남은 목표를 오늘부터 다시 나눴어요. 완료한 학습 기록은 그대로예요.`,n,!0),lastSettled:s};if(planShapeNeedsSpread(e,a.assignments,n))return{...cp(e,n,"\uD83D\uDD04 날짜별 계획을 시험 이틀 전까지로 다시 폈어요","시험 전날은 비우고, 남은 목표를 오늘부터 하루 2개씩 앞 날짜부터 채웠어요. 1개짜리 날이 생기면 가능한 가장 뒤에 두고, 그 전에 끝나면 뒤 날짜는 비워둬요. 복습문제풀기는 이 개수에 넣지 않아요. 이미 완료한 목표와 지나간 날짜 계획은 그대로예요.",n,!0),lastSettled:s};return a.lastSettled===void 0&&s>=N(P,-1)?{...a,lastSettled:s}:null}let c=Br(l,o),p=[...new Set(c.flatMap((g)=>a.assignments[g]??[]))],d=[...p.map((g)=>Zo.get(g)).filter((g)=>!!g),...c.flatMap((g)=>[dailyReviewTaskFor(g,e),extraReviewTaskFor(g,e)]).filter((g)=>g.questionIds.length)],y=d.filter((g)=>!Nt(g,e)),m=new Map;for(let[g,S]of Object.entries(a.assignments))for(let D of S)if(!m.has(D)||g>m.get(D))m.set(D,g);let f=Pi.filter((g)=>Nt(g,e)&&(m.get(g.id)??"")>o&&(!p.includes(g.id)||(Ct(g,e)&&Ct(g,e)<=o))),b=o===n?N(n,1):n,w=c.length===1?pt(o):`${pt(l)}~${pt(o)}`,E=o===n?"오늘":"그날";if(y.length){let g=`자정 기준으로 ${w} 목표 중 ${y.length}개를 못 채웠어요. 못 채운 목표: ${Ui(y)}.${f.length?` 앞당겨 한 목표(${Ui(f)})도 반영해서`:""} 남은 분량은 시험 이틀 전까지 하루 최대 2개씩 다시 나눴어요. 시험 전날은 비워요.`;return{...cp(e,b,"\uD83D\uDD04 목표를 다시 나눴어요",g,n),lastSettled:o}}if(f.length){let g=d.length?`자정 기준으로 ${E} 목표(${Ui(d)})를 모두 마치고, 앞으로 할 목표 ${f.length}개(${Ui(f)})까지 앞당겨 했어요. 남은 목표는 시험 이틀 전까지 하루 최대 2개씩 다시 나눴어요. 하루 2개씩 해도 그 전에 끝나면 뒤 날짜는 비워둬요. \uD83C\uDF89`:`자정 기준으로 정해진 목표가 없는 날이었는데도 앞으로 할 목표 ${f.length}개(${Ui(f)})를 앞당겨 했어요. 남은 목표는 시험 이틀 전까지 하루 최대 2개씩 다시 나눴어요. 하루 2개씩 해도 그 전에 끝나면 뒤 날짜는 비워둬요. \uD83C\uDF89`;return{...cp(e,b,`\uD83C\uDF89 ${E} 목표보다 더 많이 했어요!`,g,n,!0),lastSettled:o}}let needSpread=planShapeNeedsSpread(e,a.assignments,b);if(!d.length)return needSpread?{...cp(e,b,"\uD83D\uDD04 날짜별 계획을 시험 이틀 전까지로 다시 폈어요","시험 전날은 비우고, 남은 목표를 하루 2개씩 앞 날짜부터 채웠어요. 1개짜리 날이 생기면 가능한 가장 뒤에 두고, 그 전에 끝나면 뒤 날짜는 비워둬요. 복습문제풀기는 이 개수에 넣지 않아요.",n,!0),lastSettled:o}:{...a,lastSettled:o};if(needSpread)return{...cp(e,b,`✅ ${E} 목표 달성!`,`자정 기준으로 ${w} 목표(${Ui(d)})를 모두 채웠어요. 남은 목표는 시험 전날을 비우고 시험 이틀 전까지 하루 최대 2개씩 다시 나눴어요.`,n,!0),lastSettled:o};let h=b>Tt?"내일은 시험일이에요. 핵심 카드와 자주 틀리는 함정만 가볍게 보세요.":`${b===n?"오늘":"내일"}(${pt(b)}) 목표: ${fp(a.assignments,b,e)}`,u=gp(`✅ ${E} 목표 달성!`,`자정 기준으로 ${w} 목표(${Ui(d)})를 모두 채웠어요.
 ${h}
 전체 진행률 ${dt(Gr(e))}%. 오늘도 수고했어요.`);return{...a,notices:[u,...a.notices].slice(0,50),lastChecked:n,lastSettled:o}}function DS(e){let t=null;for(let i of Ki){let o=Object.entries(e.answered).filter(([l])=>Kt.get(l)?.domain===i.n);if(o.length<5)continue;let s=o.filter(([,l])=>l.correct).length/o.length;if(!t||s<t.rate)t={domain:i.n,rate:s,n:o.length}}if(!t)return"아직 푼 문제가 적어 약한 도메인을 고르기 어려워요. 핵심 카드 위주로 보세요.";let a=t,n=Ki.find((i)=>i.n===a.domain);return`지금까지 정답률이 가장 낮은 D${a.domain} ${n?.ko??""} (${Math.round(a.rate*100)}%, ${a.n}문항) 핵심·함정을 다시 보세요.`}function dp(e){let{task:t,saved:a}=e,n=Nt(t,a),i=hy(t,a),[confirmReset,setConfirmReset]=T.useState(!1),isUnitExam=/^unit-\d+$/.test(t.id),examSess=isUnitExam?((a.sessions||{})[qSig(t.questionIds,"exam")]||(a.session&&a.session.mode==="exam"&&a.session.ids.length===t.questionIds.length&&a.session.ids.every((id,idx)=>id===t.questionIds[idx])?a.session:null)):null,inProgress=!!examSess&&!examSess.submitted,canReset=!!e.allowReset&&inProgress&&!!e.cb.resetExam,sessAnswered=inProgress?t.questionIds.filter((id)=>((examSess.sels||{})[id]?.length??0)>0).length:0;T.useEffect(()=>{if(!canReset)setConfirmReset(!1)},[canReset]);let o=t.manualKind==="wrong"?`현재 오답 ${a.wrong.length}개 · 틀린 문제 다시 풀기`:t.manualKind==="weak"?DS(a):t.questionIds.length?`${t.detail} · ${i}/${t.questionIds.length} 완료`:t.detail,s=()=>{if(t.kind==="topic"&&t.topicId!==void 0)e.cb.onTopic(t.topicId);else if(t.kind==="supp"&&t.suppId)e.cb.onSupp(t.suppId);else if(t.kind==="manual"&&t.manualKind==="wrong")e.cb.onWrong();else if(t.quizTitle){let l=t.questionIds.map((c)=>Kt.get(c)).filter((c)=>!!c);e.cb.startQuiz(t.quizTitle,l,t.kind==="final"||/^unit-\d+$/.test(t.id)?"exam":"practice")}};return r.jsxs("div",{className:`flex items-start gap-2.5 rounded-2xl border p-3 ${n?"border-[var(--good)]/40 bg-[var(--good-bg)]/40":"border-[var(--border)] bg-[var(--surface)]"}`,children:[r.jsx("span",{"aria-hidden":"true",className:`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-sm font-black ${n?"bg-[var(--good)] text-white":"bg-[var(--surface2)] text-[var(--accent)]"}`,children:n?"✓":t.kind==="review"?"🔁":t.kind==="final"?"\uD83C\uDF93":t.kind==="manual"?"\uD83D\uDCCC":t.kind==="quiz"?"✏️":"\uD83D\uDCD6"}),r.jsxs("div",{className:"min-w-0 flex-1",children:[r.jsxs("div",{className:"flex flex-wrap items-center gap-2",children:[r.jsx("p",{className:`font-extrabold leading-6 ${n?"text-[var(--dim)] line-through":""}`,children:t.label}),t.kind==="review"&&usdReviewOriginMarks(t.questionIds.map((c)=>Kt.get(c)).filter((c)=>!!c))]}),r.jsx("p",{className:"text-[13px] leading-5 text-[var(--dim)]",children:o}),canReset&&r.jsx("p",{className:"mt-0.5 text-[13px] font-bold leading-5 text-[var(--amber)]",children:`⏱ 진행 중 · 답한 문제 ${sessAnswered}/${t.questionIds.length} · 나가도 시간은 흘러요`}),canReset&&confirmReset&&r.jsxs("div",{className:"mt-2.5 flex flex-col gap-2.5 rounded-2xl bg-[var(--amber-bg)] p-3",children:[r.jsx("span",{className:"text-sm font-bold leading-6",children:"초기화하면 답한 내용과 남은 시간이 지워져요. 다음에 들어갈 때 문제 순서가 섞여서 30분부터 새로 시작해요."}),r.jsxs("div",{className:"flex gap-2",children:[r.jsx("button",{type:"button",className:"btn-primary flex-1 !px-3.5 !py-2 text-sm","aria-label":`${t.label} 초기화하기`,onClick:()=>{e.cb.resetExam(t.questionIds),setConfirmReset(!1)},children:"초기화"}),r.jsx("button",{type:"button",className:"btn-ghost flex-1 !px-3.5 !py-2 text-sm",onClick:()=>setConfirmReset(!1),children:"취소"})]})]}),!e.compact&&(t.kind==="topic"||t.kind==="supp")&&r.jsx("button",{type:"button",className:"mt-1 text-[13px] font-bold text-[var(--accent)] underline","aria-label":`${t.label} 5문항 풀기`,onClick:()=>{let l=t.questionIds.map((c)=>Kt.get(c)).filter((c)=>!!c);if(t.quizTitle)e.cb.startQuiz(t.quizTitle,l)},children:"5문항 바로 풀기"}),!e.compact&&t.kind==="review"&&!t.optional&&e.cb.onReviewArchive&&r.jsx("button",{type:"button",className:"mt-1 block text-[13px] font-bold text-[var(--accent)] underline","aria-label":"복습문제 보관함에서 날짜별로 보기",onClick:e.cb.onReviewArchive,children:"🗂️ 날짜별 보관함 보기"})]}),t.kind==="review"&&!t.questionIds.length?r.jsx("button",{type:"button",disabled:!0,className:"btn-ghost shrink-0 !px-3 !py-2 text-sm opacity-60","aria-label":"복습문제풀기 아직 준비 중",children:"준비 중"}):t.kind==="manual"?r.jsxs("div",{className:"flex shrink-0 flex-col gap-1.5",children:[t.manualKind==="wrong"&&r.jsx("button",{type:"button",className:"btn-ghost !px-3 !py-1.5 text-[13px]","aria-label":"오답노트 열기",onClick:e.cb.onWrong,children:"열기"}),r.jsx("button",{type:"button",className:"btn-ghost !px-3 !py-1.5 text-[13px]","aria-pressed":n,"aria-label":`${t.label} ${n?"완료 취소":"완료로 표시"}`,onClick:()=>e.cb.toggleManual(t.id),children:n?"취소":"완료 ✓"})]}):r.jsxs("div",{className:"flex shrink-0 flex-col gap-1.5",children:[r.jsx("button",{type:"button",className:`${n&&!inProgress?"btn-ghost":"btn-primary"} shrink-0 !px-3 !py-2 text-sm`,"aria-label":`${t.label} ${inProgress?"이어하기":n?"다시 보기":"시작하기"}`,onClick:s,children:n&&!inProgress?"다시 보기":i>0||inProgress?"이어하기":"시작"}),canReset&&!confirmReset&&r.jsx("button",{type:"button",className:"btn-ghost shrink-0 !px-3 !py-1.5 text-[13px]","aria-label":`${t.label} 초기화`,onClick:()=>setConfirmReset(!0),children:"🔄 초기화"})]})]})}function gy(e){let[showSched,setShowSched]=T.useState(!1);
 T.useEffect(()=>{
@@ -4242,5 +4280,5 @@ function MS(e){let t=e.search.trim().toLowerCase(),a=t?Y.topics.filter((i)=>(i.t
   else document.addEventListener("DOMContentLoaded", start);
 })();
 </script>
-  <script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js')}</script></body>
+  </body>
 </html>
