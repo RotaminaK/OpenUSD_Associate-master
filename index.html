@@ -188,7 +188,7 @@ body:has(.usd-exam-shell) button[aria-label="학습 언어 전환"]{display:none
     <link rel="manifest" href="manifest-v2.webmanifest">
 <meta name="theme-color" content="#000000">
 <link rel="apple-touch-icon" href="icon-192.png">
-</head>
+  </head>
   <body>
     <div data-generated-space-root=""></div>
 <style>
@@ -3778,7 +3778,9 @@ Br(P,Tt).map((n)=>{let rv=dailyReviewTaskFor(n,e.saved),ex=extraReviewTaskFor(n,
      문제 한글 설정 saved.ko에 저장돼 다른 화면과 이어진다).
      Previous/Next 이동, 문항 숫자 줄은 시험 중에 없고 마지막 문항 뒤 Review 화면에서만
      직접 선택, Flag for review 토글, Review All Items·Review Flagged Items·End Review,
-     Finish Exam 뒤 OK 확인, 단일 선택은 라디오·복수 선택은 체크박스. */
+     Finish Exam 뒤 OK 확인, 단일 선택은 라디오·복수 선택은 체크박스.
+     Review Flagged Items에서 고른 문항에서는 Next/Previous가 flag 문항끼리만
+     이동하고, 마지막 flag에서 Next를 누르면 flag 목록으로 돌아간다. */
   let t = e.quiz;
   let ko = !!e.ko;
   let studyKo = !!e.studyKo;
@@ -3796,6 +3798,13 @@ Br(P,Tt).map((n)=>{let rv=dailyReviewTaskFor(n,e.saved),ex=extraReviewTaskFor(n,
   let q = questions[idx];
   let flags = t.flags && typeof t.flags === "object" ? t.flags : {};
   let flaggedIds = t.ids.filter((id) => flags[id]);
+  /* Review Flagged Items에서 문항을 골라 들어오면 flag 검토 모드(examReviewMode
+     "flagged")가 유지되고, Next/Previous가 flag 문항끼리만 이동한다. 현재 문항의
+     flag를 해제해도 현재 위치 기준 다음/이전 flag 문항으로 간다. */
+  let flaggedIdxs = t.ids.map((id, i) => (flags[id] ? i : -1)).filter((i) => i >= 0);
+  let inFlagReview = t.examReviewMode === "flagged";
+  let nextFlagIdx = flaggedIdxs.find((i) => i > idx);
+  let prevFlagIdx = [...flaggedIdxs].reverse().find((i) => i < idx);
   let answered = t.ids.filter((id) => (t.sels[id] || []).length > 0).length;
   let isFinal = total >= 60 || (q && (q.pool === "final" || q.pool === "final2" || q.pool === "final3"));
   let finalNameKo = q && q.pool === "final2" ? "최종 모의고사 2" : q && q.pool === "final3" ? "최종 모의고사 3 (선택)" : "최종 모의고사";
@@ -3810,18 +3819,27 @@ Br(P,Tt).map((n)=>{let rv=dailyReviewTaskFor(n,e.saved),ex=extraReviewTaskFor(n,
     return String(h).padStart(2, "0") + ":" + String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
   };
   let scrollTop = () => { if (mainRef.current) mainRef.current.scrollTop = 0; };
-  let goTo = (nextIdx) => {
-    e.setQuiz({ ...t, idx: Math.min(total - 1, Math.max(0, nextIdx)), examView: "question", examReviewMode: null });
+  let goTo = (nextIdx, mode) => {
+    e.setQuiz({ ...t, idx: Math.min(total - 1, Math.max(0, nextIdx)), examView: "question", examReviewMode: mode === undefined ? null : mode });
     setView("question"); scrollTop();
   };
-  let next = () => {
-    if (idx >= total - 1) {
-      setFilter("all"); setView("review");
-      e.setQuiz({ ...t, idx: idx, examView: "review", examReviewMode: "all" });
-      scrollTop();
-    } else goTo(idx + 1);
+  let goToReview = (mode) => {
+    setFilter(mode); setView("review");
+    e.setQuiz({ ...t, idx: idx, examView: "review", examReviewMode: mode });
+    scrollTop();
   };
-  let prev = () => goTo(idx - 1);
+  let next = () => {
+    if (inFlagReview) {
+      if (nextFlagIdx === undefined) goToReview("flagged");
+      else goTo(nextFlagIdx, "flagged");
+    } else if (idx >= total - 1) goToReview("all");
+    else goTo(idx + 1);
+  };
+  let prev = () => {
+    if (inFlagReview) {
+      if (prevFlagIdx !== undefined) goTo(prevFlagIdx, "flagged");
+    } else goTo(idx - 1);
+  };
   let toggleFlag = () => {
     if (!q) return;
     let nextFlags = { ...flags };
@@ -3976,7 +3994,7 @@ Br(P,Tt).map((n)=>{let rv=dailyReviewTaskFor(n,e.saved),ex=extraReviewTaskFor(n,
                   let done = (t.sels[id] || []).length > 0;
                   let isFlagged = !!flags[id];
                   return r.jsxs("button", {
-                    type: "button", className: "usd-exam-review-item", onClick: () => goTo(i),
+                    type: "button", className: "usd-exam-review-item", onClick: () => goTo(i, filter === "flagged" ? "flagged" : null),
                     "aria-label": "Question " + (i + 1) + ", " + (done ? "answered" : "unanswered") + (isFlagged ? ", flagged" : ""),
                     children: [
                       r.jsx("span", { className: "usd-exam-review-q", children: "Question " + (i + 1) }),
@@ -4116,7 +4134,7 @@ Br(P,Tt).map((n)=>{let rv=dailyReviewTaskFor(n,e.saved),ex=extraReviewTaskFor(n,
     r.jsx("footer", { className: "usd-exam-footer", children:
       r.jsxs("div", { className: "usd-exam-footer-in", children: [
         r.jsx("button", {
-          type: "button", disabled: idx === 0, onClick: prev,
+          type: "button", disabled: inFlagReview ? prevFlagIdx === undefined : idx === 0, onClick: prev,
           className: "usd-exam-btn usd-exam-btn-outline usd-exam-btn-px5", children: "Previous"
         }),
         r.jsx("span", { className: "usd-exam-spacer" }),
@@ -4127,7 +4145,7 @@ Br(P,Tt).map((n)=>{let rv=dailyReviewTaskFor(n,e.saved),ex=extraReviewTaskFor(n,
         r.jsx("button", {
           type: "button", onClick: next,
           className: "usd-exam-btn usd-exam-btn-pink usd-exam-btn-px6",
-          children: isLast ? "Review" : "Next"
+          children: (inFlagReview ? nextFlagIdx === undefined : isLast) ? "Review" : "Next"
         })
       ] })
     }),
@@ -4408,5 +4426,5 @@ function MS(e){let t=e.search.trim().toLowerCase(),a=t?Y.topics.filter((i)=>(i.t
 })();
 </script>
   <script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js');}</script>
-  </body>
+</body>
 </html>
