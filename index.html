@@ -2067,16 +2067,18 @@ body:has(.usd-exam-shell) button[aria-label="학습 언어 전환"]{display:none
     if (document.visibilityState === "hidden" && user && ready) syncNow();
   });
 
-  /* 한 번 로그인한 기기에서는 다시 열어도 자동으로 합친다. */
-  if (lsGet(SYNC_FLAG)) {
-    setStatus("busy", "☁️ 계정 기록과 합치는 중…");
-    loadFirebase().then(function (mods) {
-      modules = mods;
-      ensureAuthListener(mods);
-    }).catch(function (e) {
-      setStatus("error", errorMessage(e));
-    });
-  }
+  /* 다시 열면 로그인 상태를 항상 확인한다. SYNC_FLAG(localStorage)가
+     지워졌어도 Firebase 로그인 세션이 남아 있으면 계정 기록을 자동으로
+     합쳐야 전날 기록 기준 복습 배정이 사라지지 않는다(2026-12-31
+     배포용에서 오늘 복습이 안 보인 사고 보강). 로그인한 적 없는
+     기기에서는 조용히 signed-out으로 남고 오류 문구도 띄우지 않는다. */
+  if (lsGet(SYNC_FLAG)) setStatus("busy", "☁️ 계정 기록과 합치는 중…");
+  loadFirebase().then(function (mods) {
+    modules = mods;
+    ensureAuthListener(mods);
+  }).catch(function (e) {
+    if (lsGet(SYNC_FLAG)) setStatus("error", errorMessage(e));
+  });
 
   /* ---- 버튼 ---- */
   var btn = null, statusEl = null;
@@ -3033,21 +3035,20 @@ function usdReviewCandidates(date,tid,saved){
    wrongState가 전날이다. 그래서 answered.at/lastAt, wrongLast.lastAt,
    wrongState(in=true).at, wrongReviewedState(in=true).at, 오답 재풀이
    세션(checked+updatedAt) 중 하나라도 전날이면 전날 활동으로 인정한다.
-   sourceQuestionIds 전부가 전날 활동이면 배정하고, 일부 타임스탬프가
-   어긋나도 절반 이상이 전날 활동이고 전날 단원·종합·모의를 실제로
-   10문항 이상 풀었으면 배정한다(2026-12-31 세트 T14-2 재풀이·C-006
-   수동추가 때문에 every(answered.at)만으로 배정이 깨진 사고 방지).
+   선언 세트(sourceQuestionIds 있음)는 어느 한 증거라도 충분하면
+   배정한다: ① 전날 단원·종합·모의 10문항 이상 풀이 ② 원본 중
+   하나라도 전날 활동 ③ 원본 오답 패턴 절반 이상 일치. 결합 조건
+   (절반 이상 활동 AND 시험 10문항, 오답 패턴 전부 일치)은
+   2026-12-31 세트가 배포용 오늘 목표에 안 보인 사고로 제거했다.
    선언이 없으면 전날 단원·종합·모의 10문항 이상 풀이 폴백을 쓴다.
    계정 식별자는 쓰지 않으며, 이 기준에 안 맞는 계정은 기존대로 자기
    전날 주제 기준 문제은행 복습을 받거나 복습이 없다.
    배포용 보강(2026-12-31, 개인 앱에만 보이고 배포용에 안 보인 사고):
    전날 활동 증거에 오답 재풀이 세션만이 아니라 그날 제출·채점한 모든
    세션(checked/제출 선택/flag)과 세션 기준 단원·종합·모의 풀이 수를
-   포함한다. 또 동기화가 늦어 전날 타임스탬프가 배포용 기록에 아직
-   닿지 않았어도, 원본 문항 전부가 그 계정의 오답 기록(틀린 풀이·
-   오답노트에 들어 있음·flag 표시)과 일치하면 그 계정이 전날 틀린
-   개념으로 만든 세트로 보고 배정한다. 원본 5문항의 오답 패턴이 전부
-   같은 계정은 사실상 세트를 만든 본인뿐이라 다른 계정에 새지 않는다. */
+   포함한다. 세션 flag는 flags 객체와 개인 앱 형태 flagged 배열을
+   모두 인정한다. 또 동기화가 늦어 전날 타임스탬프가 배포용 기록에
+   아직 닿지 않았어도, 원본 오답 패턴이 절반 이상 일치하면 배정한다. */
 function usdOnDay(at,day){
   return typeof at==="number"&&isFinite(at)&&at>0&&Dn(new Date(at))===day;
 }
@@ -3070,7 +3071,7 @@ function usdActiveOn(saved,id,day){
     if(!sess||!usdOnDay(sess.updatedAt,day))continue;
     if(sess.checked&&sess.checked[id])return true;
     if(sess.flags&&sess.flags[id])return true;
-    if(Array.isArray(sess.flagged)&&sess.flagged.indexOf(id)>=0)return true;
+    if(Array.isArray(sess.flagged)&&sess.flagged.includes(id))return true;
     if(sess.submitted&&sess.sels&&Array.isArray(sess.sels[id])
       &&sess.sels[id].length)return true;
   }
@@ -3087,7 +3088,7 @@ function usdMissPattern(saved,id){
   for(var i=0;i<sessions.length;i++){
     var sess=sessions[i];
     if(sess&&sess.flags&&sess.flags[id])return true;
-    if(sess&&Array.isArray(sess.flagged)&&sess.flagged.indexOf(id)>=0)return true;
+    if(sess&&Array.isArray(sess.flagged)&&sess.flagged.includes(id))return true;
   }
   return false;
 }
@@ -3122,17 +3123,18 @@ function usdMissedBasisMatch(date,legacy,saved){
         return typeof id==="string"&&!!id&&Kt.has(id)})))
     :[];
   if(ids.length){
-    /* 단순화(2026-12-31 재사고): 결합 조건(절반 이상 AND 시험 10문항,
-       오답 패턴 전부)은 부분 동기화에서 깨져 세트가 사라졌다. 선언
-       세트는 어느 한 증거라도 충분하면 배정한다: 전날 단원·종합·모의
-       10문항 이상 풀이, 원본 중 하나라도 전날 활동, 원본 오답 패턴
-       절반 이상 일치. */
+    /* 선언 세트는 어느 한 증거라도 충분하면 배정한다(2026-12-31
+       R20261231이 배포용 오늘 목표에 안 보인 사고로 결합 조건 제거):
+       ① 전날 단원·종합·모의 10문항 이상 풀이
+       ② 원본 중 하나라도 전날 활동
+       ③ 원본 오답 패턴 절반 이상 일치(동기화 지연 대비). */
     if(usdPrevDayExamCount(saved,prevDay)>=10)return true;
     if(ids.some(function(id){return usdActiveOn(saved,id,prevDay)}))return true;
-    var pattern=ids.filter(function(id){
+    var missMatched=ids.filter(function(id){
       return usdMissPattern(saved,id)}).length;
-    return pattern>=Math.ceil(ids.length/2);
+    return missMatched>=Math.max(1,Math.ceil(ids.length/2));
   }
+  /* 선언이 없을 때의 전날 시험 10문항 폴백은 유지한다. */
   return usdPrevDayExamCount(saved,prevDay)>=10;
 }
 function usdReviewSetFor(date,saved){
@@ -3338,7 +3340,7 @@ function dailyReviewTaskFor(date,saved){
     detail:qs.length?(set.basis==="prev-day-missed"
         ?(set.topics+" · "+qs.length+"문항")
         :("전날 공부한 주제: "+set.topics+" · "+qs.length+"문항"))
-      :"전날 공부한 주제가 있으면 복습문제가 자동으로 만들어져요",
+      :"전날 공부 기록이 있으면 복습문제가 자동으로 만들어져요. 다른 기기에서 공부했다면 구글 로그인으로 기록을 동기화해 주세요",
     weight:qs.length?0.6:0,
     quizTitle:"복습문제풀기"+(qs.length?" · "+pt(date):""),
     questionIds:qs.map(function(q){return q.id})};
