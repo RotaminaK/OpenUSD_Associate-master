@@ -3027,14 +3027,42 @@ function usdReviewCandidates(date,tid,saved){
 /* 오답·flag 개념 기준 세트(sourceBasis:"prev-day-missed", 2026-12-30~2027-01-03):
    전날 새 주제를 공부한 게 아니라 전날 단원·종합·모의에서 틀렸거나 flag한
    개념 5 + 자주 틀린 부분 5로 만든 세트라 전날 주제 공부 기록으로는 배정할
-   수 없다. 세트가 sourceQuestionIds(전날 오답·flag 원본 문항 id)를 선언하면
-   전날 그 문항들을 전부 푼 계정에게 원본 세트를 적용한다. 선언이 없으면
-   (새벽 작업이 빠뜨린 경우) 전날 단원·종합·모의를 10문항 이상 푼 계정에게
-   적용하는 폴백을 쓴다. 계정 식별자는 쓰지 않으며, 이 기준에 안 맞는 계정은
-   기존대로 자기 전날 주제 기준 문제은행 복습을 받거나 복습이 없다. */
+   수 없다. 전날 활동은 answered.at(첫/일반 풀이)만으로 보지 않는다:
+   오답노트 재풀이에서 다시 틀린 문항은 answered.at이 과거이고
+   lastAt·wrongState가 전날이며, 맞혔으나 오답노트에 직접 추가한 문항은
+   wrongState가 전날이다. 그래서 answered.at/lastAt, wrongLast.lastAt,
+   wrongState(in=true).at, wrongReviewedState(in=true).at, 오답 재풀이
+   세션(checked+updatedAt) 중 하나라도 전날이면 전날 활동으로 인정한다.
+   sourceQuestionIds 전부가 전날 활동이면 배정하고, 일부 타임스탬프가
+   어긋나도 절반 이상이 전날 활동이고 전날 단원·종합·모의를 실제로
+   10문항 이상 풀었으면 배정한다(2026-12-31 세트 T14-2 재풀이·C-006
+   수동추가 때문에 every(answered.at)만으로 배정이 깨진 사고 방지).
+   선언이 없으면 전날 단원·종합·모의 10문항 이상 풀이 폴백을 쓴다.
+   계정 식별자는 쓰지 않으며, 이 기준에 안 맞는 계정은 기존대로 자기
+   전날 주제 기준 문제은행 복습을 받거나 복습이 없다. 개인 앱과 같은 규칙. */
+function usdOnDay(at,day){
+  return typeof at==="number"&&isFinite(at)&&at>0&&Dn(new Date(at))===day;
+}
 function usdAnsweredOn(saved,id,day){
   var ans=(saved.answered||{})[id];
-  return !!(ans&&ans.at&&Dn(new Date(ans.at))===day);
+  return !!(ans&&(usdOnDay(ans.at,day)||usdOnDay(ans.lastAt,day)));
+}
+function usdActiveOn(saved,id,day){
+  if(usdAnsweredOn(saved,id,day))return true;
+  var wl=(saved.wrongLast||{})[id];
+  if(wl&&usdOnDay(wl.lastAt,day))return true;
+  var ws=(saved.wrongState||{})[id];
+  if(ws&&ws.in===true&&usdOnDay(ws.at,day))return true;
+  var rs=(saved.wrongReviewedState||{})[id];
+  if(rs&&rs.in===true&&usdOnDay(rs.at,day))return true;
+  var sessions=Object.values(saved.sessions||{});
+  if(saved.session)sessions.push(saved.session);
+  for(var i=0;i<sessions.length;i++){
+    var sess=sessions[i];
+    if(!sess||(!sess.wrongRetry&&sess.fromWrong!==true))continue;
+    if(sess.checked&&sess.checked[id]&&usdOnDay(sess.updatedAt,day))return true;
+  }
+  return false;
 }
 function usdPrevDayExamCount(saved,day){
   var pools={"unit":1,"supp-unit":1,"comp":1,"final":1,"final2":1,"final3":1};
@@ -3057,7 +3085,11 @@ function usdMissedBasisMatch(date,legacy,saved){
         return typeof id==="string"&&!!id&&Kt.has(id)})))
     :[];
   if(ids.length){
-    return ids.every(function(id){return usdAnsweredOn(saved,id,prevDay)});
+    var matched=ids.filter(function(id){
+      return usdActiveOn(saved,id,prevDay)}).length;
+    if(matched===ids.length)return true;
+    return matched>=Math.max(1,Math.ceil(ids.length/2))
+      &&usdPrevDayExamCount(saved,prevDay)>=10;
   }
   return usdPrevDayExamCount(saved,prevDay)>=10;
 }
@@ -3087,7 +3119,12 @@ function usdReviewSetFor(date,saved){
       :[];
     var missedMatch=usdMissedBasisMatch(date,legacy,saved);
     var legacyMatch=missedMatch;
-    if(!legacyMatch&&topicIds.length){
+    /* 오답·flag 기준 세트는 주제 일치로 우회 배정하지 않는다(개인 앱과
+       같은 규칙). 전날 그 주제를 공부했어도 원본 문항 활동 기준을 못
+       넘으면 아래 문제은행 복습으로 간다. */
+    var missedBasisSet=legacy.sourceBasis==="prev-day-missed"
+      ||(date>="2026-12-30"&&date<="2027-01-03");
+    if(!legacyMatch&&!missedBasisSet&&topicIds.length){
       if(sourceTopics.length){
         legacyMatch=sourceTopics.every(function(t){return topicIds.indexOf(t)>=0});
       }else{
