@@ -3070,6 +3070,7 @@ function usdActiveOn(saved,id,day){
     if(!sess||!usdOnDay(sess.updatedAt,day))continue;
     if(sess.checked&&sess.checked[id])return true;
     if(sess.flags&&sess.flags[id])return true;
+    if(Array.isArray(sess.flagged)&&sess.flagged.indexOf(id)>=0)return true;
     if(sess.submitted&&sess.sels&&Array.isArray(sess.sels[id])
       &&sess.sels[id].length)return true;
   }
@@ -3086,6 +3087,7 @@ function usdMissPattern(saved,id){
   for(var i=0;i<sessions.length;i++){
     var sess=sessions[i];
     if(sess&&sess.flags&&sess.flags[id])return true;
+    if(sess&&Array.isArray(sess.flagged)&&sess.flagged.indexOf(id)>=0)return true;
   }
   return false;
 }
@@ -3120,14 +3122,16 @@ function usdMissedBasisMatch(date,legacy,saved){
         return typeof id==="string"&&!!id&&Kt.has(id)})))
     :[];
   if(ids.length){
-    var matched=ids.filter(function(id){
-      return usdActiveOn(saved,id,prevDay)}).length;
-    if(matched===ids.length)return true;
-    if(matched>=Math.max(1,Math.ceil(ids.length/2))
-      &&usdPrevDayExamCount(saved,prevDay)>=10)return true;
-    /* 동기화 지연으로 전날 타임스탬프가 아직 안 닿은 계정이라도 원본
-       문항 전부의 오답 패턴이 일치하면 배정한다(위 주석 참고). */
-    return ids.every(function(id){return usdMissPattern(saved,id)});
+    /* 단순화(2026-12-31 재사고): 결합 조건(절반 이상 AND 시험 10문항,
+       오답 패턴 전부)은 부분 동기화에서 깨져 세트가 사라졌다. 선언
+       세트는 어느 한 증거라도 충분하면 배정한다: 전날 단원·종합·모의
+       10문항 이상 풀이, 원본 중 하나라도 전날 활동, 원본 오답 패턴
+       절반 이상 일치. */
+    if(usdPrevDayExamCount(saved,prevDay)>=10)return true;
+    if(ids.some(function(id){return usdActiveOn(saved,id,prevDay)}))return true;
+    var pattern=ids.filter(function(id){
+      return usdMissPattern(saved,id)}).length;
+    return pattern>=Math.ceil(ids.length/2);
   }
   return usdPrevDayExamCount(saved,prevDay)>=10;
 }
