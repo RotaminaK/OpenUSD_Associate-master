@@ -3039,7 +3039,15 @@ function usdReviewCandidates(date,tid,saved){
    수동추가 때문에 every(answered.at)만으로 배정이 깨진 사고 방지).
    선언이 없으면 전날 단원·종합·모의 10문항 이상 풀이 폴백을 쓴다.
    계정 식별자는 쓰지 않으며, 이 기준에 안 맞는 계정은 기존대로 자기
-   전날 주제 기준 문제은행 복습을 받거나 복습이 없다. 개인 앱과 같은 규칙. */
+   전날 주제 기준 문제은행 복습을 받거나 복습이 없다.
+   배포용 보강(2026-12-31, 개인 앱에만 보이고 배포용에 안 보인 사고):
+   전날 활동 증거에 오답 재풀이 세션만이 아니라 그날 제출·채점한 모든
+   세션(checked/제출 선택/flag)과 세션 기준 단원·종합·모의 풀이 수를
+   포함한다. 또 동기화가 늦어 전날 타임스탬프가 배포용 기록에 아직
+   닿지 않았어도, 원본 문항 전부가 그 계정의 오답 기록(틀린 풀이·
+   오답노트에 들어 있음·flag 표시)과 일치하면 그 계정이 전날 틀린
+   개념으로 만든 세트로 보고 배정한다. 원본 5문항의 오답 패턴이 전부
+   같은 계정은 사실상 세트를 만든 본인뿐이라 다른 계정에 새지 않는다. */
 function usdOnDay(at,day){
   return typeof at==="number"&&isFinite(at)&&at>0&&Dn(new Date(at))===day;
 }
@@ -3059,24 +3067,51 @@ function usdActiveOn(saved,id,day){
   if(saved.session)sessions.push(saved.session);
   for(var i=0;i<sessions.length;i++){
     var sess=sessions[i];
-    if(!sess||(!sess.wrongRetry&&sess.fromWrong!==true))continue;
-    if(sess.checked&&sess.checked[id]&&usdOnDay(sess.updatedAt,day))return true;
+    if(!sess||!usdOnDay(sess.updatedAt,day))continue;
+    if(sess.checked&&sess.checked[id])return true;
+    if(sess.flags&&sess.flags[id])return true;
+    if(sess.submitted&&sess.sels&&Array.isArray(sess.sels[id])
+      &&sess.sels[id].length)return true;
+  }
+  return false;
+}
+function usdMissPattern(saved,id){
+  var ans=(saved.answered||{})[id];
+  if(ans&&ans.correct===false)return true;
+  var ws=(saved.wrongState||{})[id];
+  if(ws&&ws.in===true)return true;
+  if(Array.isArray(saved.wrong)&&saved.wrong.indexOf(id)>=0)return true;
+  var sessions=Object.values(saved.sessions||{});
+  if(saved.session)sessions.push(saved.session);
+  for(var i=0;i<sessions.length;i++){
+    var sess=sessions[i];
+    if(sess&&sess.flags&&sess.flags[id])return true;
   }
   return false;
 }
 function usdPrevDayExamCount(saved,day){
   var pools={"unit":1,"supp-unit":1,"comp":1,"final":1,"final2":1,"final3":1};
-  var n=0;
+  var seen=new Set();
   Object.keys(saved.answered||{}).forEach(function(id){
     if(!usdAnsweredOn(saved,id,day))return;
     var q=Kt.get(id);
-    if(q&&pools[q.pool])n++;
+    if(q&&pools[q.pool])seen.add(id);
   });
-  return n;
+  var sessions=Object.values(saved.sessions||{});
+  if(saved.session)sessions.push(saved.session);
+  sessions.forEach(function(sess){
+    if(!sess||!sess.submitted||!usdOnDay(sess.updatedAt,day))return;
+    Object.keys(sess.sels||{}).forEach(function(id){
+      if(!Array.isArray(sess.sels[id])||!sess.sels[id].length)return;
+      var q=Kt.get(id);
+      if(q&&pools[q.pool])seen.add(id);
+    });
+  });
+  return seen.size;
 }
 function usdMissedBasisMatch(date,legacy,saved){
   if(!legacy)return false;
-  var declared=legacy.sourceBasis==="prev-day-missed";
+  var declared=typeof legacy.sourceBasis==="string"&&legacy.sourceBasis.length>0;
   var inWindow=date>="2026-12-30"&&date<="2027-01-03";
   if(!declared&&!inWindow)return false;
   var prevDay=N(date,-1);
@@ -3088,8 +3123,11 @@ function usdMissedBasisMatch(date,legacy,saved){
     var matched=ids.filter(function(id){
       return usdActiveOn(saved,id,prevDay)}).length;
     if(matched===ids.length)return true;
-    return matched>=Math.max(1,Math.ceil(ids.length/2))
-      &&usdPrevDayExamCount(saved,prevDay)>=10;
+    if(matched>=Math.max(1,Math.ceil(ids.length/2))
+      &&usdPrevDayExamCount(saved,prevDay)>=10)return true;
+    /* 동기화 지연으로 전날 타임스탬프가 아직 안 닿은 계정이라도 원본
+       문항 전부의 오답 패턴이 일치하면 배정한다(위 주석 참고). */
+    return ids.every(function(id){return usdMissPattern(saved,id)});
   }
   return usdPrevDayExamCount(saved,prevDay)>=10;
 }
@@ -3122,7 +3160,8 @@ function usdReviewSetFor(date,saved){
     /* 오답·flag 기준 세트는 주제 일치로 우회 배정하지 않는다(개인 앱과
        같은 규칙). 전날 그 주제를 공부했어도 원본 문항 활동 기준을 못
        넘으면 아래 문제은행 복습으로 간다. */
-    var missedBasisSet=legacy.sourceBasis==="prev-day-missed"
+    var missedBasisSet=(typeof legacy.sourceBasis==="string"
+        &&legacy.sourceBasis.length>0)
       ||(date>="2026-12-30"&&date<="2027-01-03");
     if(!legacyMatch&&!missedBasisSet&&topicIds.length){
       if(sourceTopics.length){
