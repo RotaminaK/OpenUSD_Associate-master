@@ -3616,7 +3616,7 @@ function compNeedsMove(e,assignments,from){
   if(planTasksFor(e).some((g)=>isComp(g)&&!Nt(g,e)&&!assigned.has(g.id)))return true;
   for(let[d,ids]of Object.entries(compOn)){
     if(ids.length>2)return true;
-    if(topicEnd&&d<=topicEnd)return true;
+    if(topicEnd&&d<topicEnd)return true;
     if(from<=planEndDate()&&d>planEndDate())return true;
   }
   return false;
@@ -3688,6 +3688,12 @@ function nextPlanGoal(saved,assignments,fromDate){
 }
 function planGroupValid(group,cap,remainingSeq){
   if(!group.length||group.length>cap)return false;
+  /* 남은 날이 적어 하루 상한을 2개보다 올린 경우(예: 시험 5일 전에
+     시작해 목표 46개를 4일에 나눠야 함)에는 단원별 짝·최종 단독 같은
+     그룹 제한을 풀고 앞날에 더 담는다. 이 제한을 유지하면 상한을
+     아무리 올려도 배정이 불가능해 fallback이 앞날 2개씩+시험 전날
+     몰빵이 됐다(2026-12-31). 전체 종합 하루 최대 2세트만 유지한다. */
+  if(cap>2)return group.filter(isComp).length<=2;
   let units=group.filter(isUnit);
   let comps=group.filter(isComp);
   let pinned=group.filter(isPinnedGoal);
@@ -3714,7 +3720,7 @@ function planGroupCost(group,date,dayIdx,isFirst,remainingAfter){
   let size=group.length,cost=0;
   let dow=Ti(date).getDay();
   let lightDay=Qr.has(date)||dow===0||dow===6;
-  if(size>2)cost+=(size-2)*100+(lightDay?30:0)+dayIdx*0.01;
+  if(size>2)cost+=(size-2)*(size-2)*10*(1+dayIdx*0.15)+(lightDay?30:0);
   if(size===1){
     if(group.some(isUnit))cost+=1000;
     else if(group.some((g)=>g.kind==="final"))cost+=5;
@@ -3808,8 +3814,9 @@ function distributePlan(remaining,from,keep=[]){
     }
     groups.push(group.map((g)=>g.id));
   }
-  if(groups.length>available+1){
-    let overflow=groups.splice(available).flat();
+  if(groups.length>available){
+    /* 시험 전날(Tt)로 넘기지 않고 마지막 배정일에 합친다. */
+    let overflow=groups.splice(Math.max(0,available-1)).flat();
     groups.push(overflow);
   }
   return groups;
@@ -4025,7 +4032,10 @@ if(n<=Tt){
       if(g&&isComp(g)&&!Nt(g,e)&&(!compStart||d<compStart))compStart=d;
     }
     let gs=ids.map((id)=>Zo.get(id)).filter((g)=>!!g);
-    if(gs.some(isUnit)&&(gs.length>2||gs.some((g)=>!isUnit(g)&&g.kind!=="topic"&&g.kind!=="supp")))misplaced=true;
+    /* 남은 목표가 남은 날 하루 2개로 안 끝나는 짧은 기간이면 단원별
+       날에 목표가 여럿 붙는 게 정상 배정이라 다시 나누지 않는다. */
+    let shortPeriod=n<=planEndDate()&&planTasksFor(e).filter((g)=>!Nt(g,e)).length>2*Br(n,planEndDate()).length;
+    if(!shortPeriod&&gs.some(isUnit)&&(gs.length>2||gs.some((g)=>!isUnit(g)&&g.kind!=="topic"&&g.kind!=="supp")))misplaced=true;
     /* 최종 모의고사가 약한 도메인 복습 아닌 목표와 같은 날에 있으면 다시 나눈다. */
     if(gs.length<=3&&gs.some((g)=>g.kind==="final")&&!(gs.length===1||
       (gs.length===2&&gs.filter((g)=>g.kind==="final").length===1&&
