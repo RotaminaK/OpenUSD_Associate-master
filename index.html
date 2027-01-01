@@ -1406,11 +1406,14 @@ body:has(.usd-exam-shell) button[aria-label="학습 언어 전환"]{display:none
       notices: Array.from(notices.values())
         .sort(function (a, b) { return String(b.at).localeCompare(String(a.at)); }).slice(0, 50),
       manualDone: Array.from(new Set([].concat(remote.manualDone || [], local.manualDone || []))),
+      /* manualDoneAt은 항목마다 최신 날짜를 남긴다. manual 목표 완료 판정이
+         배정일 이후 토글만 인정하므로, 옛 날짜를 남기면 오늘 토글해도
+         병합 후 옛 날짜가 되살아나 다시 미완료가 된다. */
       manualDoneAt: (function () {
         var out = {};
         [remote.manualDoneAt || {}, local.manualDoneAt || {}].forEach(function (m) {
           Object.keys(m).forEach(function (id) {
-            if (typeof m[id] === "string" && (!out[id] || m[id] < out[id])) out[id] = m[id];
+            if (typeof m[id] === "string" && (!out[id] || m[id] > out[id])) out[id] = m[id];
           });
         });
         return out;
