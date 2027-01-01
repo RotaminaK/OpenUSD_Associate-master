@@ -1511,6 +1511,25 @@ body:has(.usd-exam-shell) button[aria-label="학습 언어 전환"]{display:none
           return id === "final2" ? "final3" : id;
         });
       }
+      /* 2027-01-02 쉬는 날(rest20270102) 표시가 있는 본인 계정은 옛 계획이
+         이겨도 1월 2일 배정을 비운다. 그날 목표는 1월 3일로, 1월 3일
+         목표는 1월 4일로 밀어 순서를 지키고, 이후 정산·마이그레이션이
+         1월 3·4일 모양을 확정한다. 이미 최종 모의를 푼 경우와 지난
+         날짜는 건드리지 않는다. */
+      if (overrides.rest20270102 && todayStr <= "2027-01-02" &&
+          Array.isArray(assignments["2027-01-02"]) &&
+          assignments["2027-01-02"].length &&
+          !finalDone("F2-") && !finalDone("F3-")) {
+        changed = true;
+        var jan2Goals = assignments["2027-01-02"].slice();
+        var jan3Goals = (assignments["2027-01-03"] || []).slice();
+        var jan4Goals = (assignments["2027-01-04"] || []).slice();
+        assignments["2027-01-02"] = [];
+        assignments["2027-01-03"] = jan2Goals;
+        assignments["2027-01-04"] = jan3Goals.concat(jan4Goals);
+      }
+      if (!(base.overrides && base.overrides.rest20270102) &&
+          overrides.rest20270102) changed = true;
       if (changed) {
         var nowIso = new Date().toISOString();
         var baseStamp = typeof plan.updatedAt === "string" ? Date.parse(plan.updatedAt) : NaN;
@@ -2848,8 +2867,8 @@ Delivery as a .usdz package`,check:["Can you explain how Variants prevent option
    바꾸는 것이라 병합 전에도 안전하다. 동기화가 늦거나 실패한 날에도
    배포용에서 옛 순서가 그대로 보이지 않게 교환만 먼저 적용한다.
    병합 쪽 mergePlan도 같은 교환을 강제하므로 되돌아가지 않는다. */
-let preSwap=U.plan?(restoreFinalPlan20261231(U,U.plan,A)||swapFinal2BeforeFinal3(U,U.plan,A)):null;
-if(preSwap)ce((ze)=>{let s2=ze.plan?(restoreFinalPlan20261231(ze,ze.plan,Dn())||swapFinal2BeforeFinal3(ze,ze.plan,Dn())):null;return s2?{...ze,plan:s2}:ze});
+let preSwap=U.plan?(applyRestDay20270102(U,U.plan,A)||restoreFinalPlan20261231(U,U.plan,A)||swapFinal2BeforeFinal3(U,U.plan,A)):null;
+if(preSwap)ce((ze)=>{let s2=ze.plan?(applyRestDay20270102(ze,ze.plan,Dn())||restoreFinalPlan20261231(ze,ze.plan,Dn())||swapFinal2BeforeFinal3(ze,ze.plan,Dn())):null;return s2?{...ze,plan:s2}:ze});
 return;}if(!U.plan){if(!window.__usdDatesConfigured)return;Yr.current=mt;let carry=window.__usdCarry?window.__usdCarry():{notices:[],manualDone:[]};let Mt=fy(carry.overrides?{...U,plan:{overrides:carry.overrides}}:U,A),Ft=mp(A,Ut),Jo=gp(`\uD83D\uDCC5 ${pt(Ut)} 시험 학습 계획을 만들었어요`,`오늘(${pt(A<P?P:A)}) 목표: ${fp(Mt,A<P?P:A,U)}
 시험까지 ${Ft>0?`D-${Ft}`:"시험일이에요"}. 시험 전날까지 하루 최대 2개씩 나눠요. 하루 2개씩 해도 그 전에 끝나면 뒤 날짜는 비워둬요. 기간이 짧으면 시험 전날까지 끝나는 만큼만 하루 개수를 올려요. 복습문제풀기는 이 개수에 넣지 않아요. 주제별 공부를 먼저 끝내고 전체 종합 100문항은 그 뒤에 25문항씩 나눠 풀어요. 매일 밤 12시(자정)에 그날 목표를 정산해서 여기에 알려드릴게요.`);ce((te)=>te.plan?te:{...te,plan:{assignments:Mt,notices:[Jo,...carry.notices],manualDone:carry.manualDone,lastChecked:A,lastSettled:N(A<P?P:A,-1),createdAt:new Date().toISOString(),...(carry.overrides?{overrides:carry.overrides}:{})}});return}if(window.__usdDatesConfigured&&iy(U,v))Yr.current=mt,ce((ze)=>{let Mt=iy(ze,new Date);return Mt?{...ze,plan:Mt}:ze})},[n,t.plan,ce,bp]),T.useEffect(()=>{if(o!=="alerts"||!t.plan?.notices.some((v)=>!v.read))return;ce((v)=>v.plan?{...v,plan:{...v.plan,notices:v.plan.notices.map((A)=>({...A,read:!0}))}}:v)},[o,t.plan,ce]);let wp=T.useCallback(()=>{let v=Dn();ce((A)=>({...A,plan:cp(A,v,"\uD83D\uDD04 남은 목표를 다시 나눴어요","남은 목표를 오늘부터 시험 전날까지 하루 최대 2개씩 다시 나눴어요. 하루 2개씩 해도 그 전에 끝나면 뒤 날짜는 비워둬요. 복습문제풀기는 이 개수에 넣지 않아요. 전체 종합은 주제별 공부를 모두 끝낸 뒤 25문항씩 풀어요. 이미 완료한 목표와 지나간 날짜 계획은 그대로예요.")}))},[ce]),Ky=T.useCallback((v)=>{ce((A)=>{if(!A.plan)return A;/* 배정일 이전 옛 토글은 완료가 아니므로 완료로 표시를 누르면 지우는 게 아니라 오늘 날짜로 다시 찍는다. 유효한 수동 완료일 때만 취소한다. */let g=Zo.get(v),info=g&&g.kind==="manual"?manualGoalInfo(g,A):null,validManual=info?info.manual:A.plan.manualDone.includes(v),U=validManual?A.plan.manualDone.filter((Ne)=>Ne!==v):A.plan.manualDone.includes(v)?A.plan.manualDone:[...A.plan.manualDone,v],Mt={...(A.plan.manualDoneAt||{})};if(validManual)delete Mt[v];else Mt[v]=Dn();return{...A,plan:{...A.plan,manualDone:U,manualDoneAt:Mt}}})},[ce]);T.useEffect(()=>{let v=document.documentElement;if(t.theme==="auto")v.removeAttribute("data-theme");else v.setAttribute("data-theme",t.theme)},[t.theme]);let qi=w!==null&&!w.submitted||l!==null||p!==null||y!==null;Ja.current=qi,T.useEffect(()=>{if(n&&!qi)Zt(Qe.current)},[qi,n,Zt]),T.useEffect(()=>{if(n)ce((v)=>({...v,openDomain:h,tab:o}))},[h,o,n,ce]),T.useEffect(()=>{let v=window.setInterval(()=>{if(Ja.current&&document.visibilityState==="visible")a((A)=>({...A,studySec:A.studySec+1}));window.__usdExamTick&&window.__usdExamTick({getSaved:()=>Qe.current,getQuiz:()=>($o?$o.current:null),update:ce,setQuiz:E,record:xp,getQuestion:(A)=>Kt.get(A)})},1000);return()=>window.clearInterval(v)},[]),T.useEffect(()=>{if(n&&t.studySec%20===0)Zt(Qe.current)},[t.studySec,n,Zt]);let $o=T.useRef(w);$o.current=w,T.useEffect(()=>{let v=()=>{if(n)Zt(qWith(Qe.current,$o.current),!0)},A=window.setInterval(()=>{if($o.current&&!$o.current.submitted)v()},5000),U=()=>{if(document.visibilityState==="hidden")v()};return document.addEventListener("visibilitychange",U),window.addEventListener("pagehide",v),()=>{window.clearInterval(A),document.removeEventListener("visibilitychange",U),window.removeEventListener("pagehide",v)}},[n,Zt]),T.useEffect(()=>{if(w&&w.mode==="exam"&&!w.submitted&&w.remain===0)Ap()},[w?.remain]);let Sa=w?w.submitted?"quiz-result":"quiz":l!==null?`topic:${l}`:p!==null?`supp:${p}`:y!==null?`case:${y}`:o;/* 처음 열 때와 학습하기 화면으로 돌아올 때는 저장된 위치와 상관없이 항상 맨 위를 보여준다.
    그 밖의 화면(주제 읽기 등)은 기존처럼 보던 위치를 복원한다. */
@@ -3155,12 +3174,24 @@ function usdPrevDayExamCount(saved,day){
   });
   return seen.size;
 }
+/* 2027-01-02 쉬는 날은 본인 계정(final3InPlan + rest20270102)만이다.
+   그날은 복습 세트·문제은행 자동생성·분모 배정이 없고, 1월 3일
+   복습 세트는 쉰 전날이 아니라 1월 1일 오답·flag 기준으로 배정한다.
+   다른 계정은 기존 전날 기준 그대로다. */
+function usdHasRestDay20270102(saved){
+  return !!(saved&&saved.plan&&saved.plan.overrides&&
+    saved.plan.overrides.final3InPlan&&saved.plan.overrides.rest20270102);
+}
+function usdIsRestDay20270102(date,saved){
+  return date==="2027-01-02"&&usdHasRestDay20270102(saved);
+}
 function usdMissedBasisMatch(date,legacy,saved){
   if(!legacy)return false;
   var declared=typeof legacy.sourceBasis==="string"&&legacy.sourceBasis.length>0;
   var inWindow=date>="2026-12-30"&&date<="2027-01-04";
   if(!declared&&!inWindow)return false;
-  var prevDay=N(date,-1);
+  var prevDay=(date==="2027-01-03"&&usdHasRestDay20270102(saved))
+    ?"2027-01-01":N(date,-1);
   var ids=Array.isArray(legacy.sourceQuestionIds)
     ?Array.from(new Set(legacy.sourceQuestionIds.filter(function(id){
         return typeof id==="string"&&!!id&&Kt.has(id)})))
@@ -3184,6 +3215,7 @@ function usdReviewSetFor(date,saved){
   saved=saved||{};
   var empty={date:date,topics:"",topicIds:[],questions:[]};
   if(!date||date>N(Dn(),1))return empty;
+  if(usdIsRestDay20270102(date,saved))return empty;
   usdRegisterReviewClones(saved);
   var legacy=DAILY_REVIEW_SETS.find(function(x){return x.date===date&&!x.extra})||null;
   if(legacy&&Array.isArray(legacy.questions)&&legacy.questions.length){
@@ -3396,6 +3428,7 @@ function usdExtraReviewSetFor(date,saved){
   saved=saved||{};
   var empty={date:date,topics:"",topicIds:[],questions:[],extra:true};
   if(!date||date>N(Dn(),1))return empty;
+  if(usdIsRestDay20270102(date,saved))return empty;
   usdRegisterReviewClones(saved);
   var extra=DAILY_REVIEW_SETS.find(function(x){
     return x.date===date&&x.extra&&Array.isArray(x.questions)&&x.questions.length})||null;
@@ -3604,6 +3637,20 @@ var Pi=[...le.slice(0,7),lp("S1"),J(le,7),$a(1),J(le,8),J(le,9),J(le,10),J(le,11
 var final3Goal={id:"final3",kind:"final",label:"최종 모의고사 3",detail:"60문항 · 60분 실전 모드",weight:2,quizTitle:"최종 모의고사 3 60문항",questionIds:ve("final3").map((e)=>e.id)};
 Zo.set("final3",final3Goal);
 function hasFinal3PlanOverride(e){return !!(e&&e.plan&&e.plan.overrides&&e.plan.overrides.final3InPlan)}
+/* 2027-01-02 쉬는 날: 본인 계정만 날짜별 목표와 복습에서 뺀다.
+   남은 목표는 1월 3·4일로 재배분하고, 정산·모양 검사·병합이
+   1월 2일을 다시 채우지 않는다. 다른 계정은 기존 그대로다. */
+var REST_DAY_20270102="2027-01-02";
+function hasRestDay20270102(e){
+  return hasFinal3PlanOverride(e)&&!!e.plan.overrides.rest20270102;
+}
+function planSkipDatesFor(e){
+  return hasRestDay20270102(e)?[REST_DAY_20270102]:[];
+}
+function planAvailableDates(from,end,e){
+  let skip=new Set(planSkipDatesFor(e));
+  return Br(from,end).filter((d)=>!skip.has(d));
+}
 function isReplacedByFinal3Override(g,e){return !!g&&g.id==="final"&&hasFinal3PlanOverride(e)}
 function planTasksFor(e){
   if(!hasFinal3PlanOverride(e))return Pi;
@@ -3856,12 +3903,12 @@ function planResultBetter(a,b){
 }
 /* 남은 목표를 날짜별 그룹으로 나눈다. keep은 오늘 이미 완료한 목표라
    오늘 그룹에 고정하고, 그만큼 오늘 새로 넣을 개수를 줄인다. */
-function distributePlan(remaining,from,keep=[],endOverride){
+function distributePlan(remaining,from,keep=[],endOverride,skipDates=[]){
   let end=endOverride??planEndDate();
   let seq=planOrder(remaining);
   if(!seq.length&&!keep.length)return [];
   if(from>end)return [[...keep,...seq].map((g)=>g.id)];
-  let days=Br(from,end),available=days.length;
+  let days=Br(from,end).filter((d)=>!skipDates.includes(d)),available=days.length;
   let total=keep.length+seq.length;
   for(let cap=2;cap<=Math.max(2,total);cap++){
     let memo=new Map();
@@ -3948,8 +3995,9 @@ if(from>Tt){
   return out;
 }
 for(let d of Br(from,Tt))out[d]=[];
-let groups=distributePlan(remaining,from,[],planEndDateFor(e));
-groups.forEach((ids,i)=>{out[N(from,i)]=ids;});
+let avail=planAvailableDates(from,Tt,e);
+let groups=distributePlan(remaining,from,[],planEndDateFor(e),planSkipDatesFor(e));
+groups.forEach((ids,i)=>{if(avail[i])out[avail[i]]=ids;});
 return out;
 }
 function fp(e,t,a){let rv=dailyReviewTaskFor(t,a),ex=extraReviewTaskFor(t,a),n=[...(rv.questionIds.length?[rv]:[]),...(ex.questionIds.length?[ex]:[]),...(e[t]??[]).map((o)=>Zo.get(o)).filter((o)=>!!o)],i=n.filter((o)=>!Nt(o,a));if(!n.length)return"정해진 목표가 없어요. 가볍게 복습하세요.";if(!i.length)return"오늘 목표를 모두 완료했어요. \uD83C\uDF89";return i.map((o)=>o.label).join(" · ")}function gp(e,t){return{id:`${Date.now()}-${Math.random().toString(36).slice(2,8)}`,at:new Date().toISOString(),title:e,body:t,read:!1}}/* 동기화나 늦은 정산으로 이미 끝낸 목표가 오늘·앞날 목표에 남아 있으면, 완료한 날을
@@ -3966,7 +4014,8 @@ let keepIds=new Set(keep.map((h)=>h.id));
 let remaining=planTasksFor(e).filter((h)=>!Nt(h,e)&&!keepIds.has(h.id));
 let unknownBy={};
 for(let[d,ids]of Object.entries(s?.assignments??{}))if(d>=t){
-  let unknown=ids.filter((id)=>!Zo.has(id)&&!/^unit-\d-[ab]$/.test(id));
+  let unknown=d===REST_DAY_20270102&&hasRestDay20270102(e)?[]
+    :ids.filter((id)=>!Zo.has(id)&&!/^unit-\d-[ab]$/.test(id));
   if(unknown.length)unknownBy[d]=unknown;
 }
 if(t>Tt){
@@ -3974,12 +4023,17 @@ if(t>Tt){
   return out;
 }
 for(let d of Br(t,Tt))out[d]=[];
-let groups=distributePlan(remaining,t,keep,planEndDateFor(e));
+let skipDates=planSkipDatesFor(e),avail=planAvailableDates(t,Tt,e);
+let keepOnSkip=skipDates.includes(t)?keep:[];
+let groups=distributePlan(remaining,t,skipDates.includes(t)?[]:keep,
+  planEndDateFor(e),skipDates);
 groups.forEach((ids,i)=>{
-  let d=N(t,i);
+  let d=avail[i];
+  if(!d)return;
   out[d]=[...(unknownBy[d]??[]),...ids];
   delete unknownBy[d];
 });
+if(keepOnSkip.length)out[t]=keepOnSkip.map((h)=>h.id);
 for(let[d,ids]of Object.entries(unknownBy))out[d]=[...ids,...(out[d]??[])];
 return out;
 }
@@ -4076,6 +4130,7 @@ function restoredFinalPlanMatches(assignments,from){
 }
 function restoreFinalPlan20261231(e,a,today){
   if(!a||!(a.overrides&&a.overrides.final3InPlan))return null;
+  if(hasRestDay20270102(e))return null;
   if(today<"2026-12-31"||today>"2027-01-03")return null;
   let tailIds=["supp-unit","wrong-review","final2","final3","weak-review"];
   if(tailIds.some((id)=>{let g=Zo.get(id);return !g||Nt(g,e)}))return null;
@@ -4125,6 +4180,53 @@ function restoreFinalPlan20261231(e,a,today){
     ?new Date(baseStamp+1).toISOString():nowIso;
   return{...a,assignments,notices,updatedAt};
 }
+/* 2027-01-01 사용자 요청: 내일(1월 2일)은 쉬므로 본인 계정만
+   날짜별 목표에서 빼고, 남은 목표는 1월 3·4일로 재배분한다.
+   현재 남은 final2·final3·약한 도메인 복습 기준으로는
+   1월 3일 최종 모의고사 2, 1월 4일 최종 모의고사 3+약한 도메인
+   복습이 된다. 오늘·지난 날짜 배정과 기록은 건드리지 않고,
+   rest20270102 표시를 남겨 정산·병합이 1월 2일을 다시 채우지
+   않게 한다. 이미 적용됐으면 아무것도 바꾸지 않는다. */
+function applyRestDay20270102(e,a,today){
+  if(!a||!hasFinal3PlanOverride(e))return null;
+  if(today>REST_DAY_20270102)return null;
+  let assignedDate={};
+  for(let[d,ids]of Object.entries(a.assignments??{}))
+    for(let id of ids)if(!(id in assignedDate))assignedDate[id]=d;
+  let remaining=planTasksFor(e).filter((g)=>!Nt(g,e)&&
+    ((assignedDate[g.id]&&assignedDate[g.id]>=REST_DAY_20270102)||
+     (!assignedDate[g.id]&&["supp-unit","wrong-review","final2","final3","weak-review"].includes(g.id))));
+  let groups=distributePlan(remaining,"2027-01-03",[],"2027-01-04",[]);
+  let assignments={};
+  for(let[d,ids]of Object.entries(a.assignments??{})){
+    if(d<REST_DAY_20270102)assignments[d]=Array.isArray(ids)?ids.slice():ids;
+    else if(d>"2027-01-04"){
+      let restIds=new Set(remaining.map((g)=>g.id));
+      assignments[d]=(ids??[]).filter((id)=>!restIds.has(id));
+    }
+  }
+  assignments[REST_DAY_20270102]=[];
+  assignments["2027-01-03"]=groups[0]??[];
+  assignments["2027-01-04"]=groups[1]??[];
+  let already=!!(a.overrides&&a.overrides.rest20270102)&&
+    ["2027-01-02","2027-01-03","2027-01-04"].every((d)=>
+      JSON.stringify(a.assignments?.[d]??[])===JSON.stringify(assignments[d]));
+  if(already)return null;
+  let overrides={...(a.overrides??{}),
+    rest20270102:{date:REST_DAY_20270102,requestedOn:"2027-01-01"}};
+  let noticeId="rest-day-2027-01-02";
+  let notices=(a.notices??[]).some((n)=>n.id===noticeId)
+    ?a.notices
+    :[{id:noticeId,at:new Date().toISOString(),read:false,
+        title:"📅 1월 2일은 쉬는 날로 뺐어요",
+        body:`요청하신 대로 ${pt(REST_DAY_20270102)} 목표와 복습문제를 빼고, 남은 목표는 ${pt("2027-01-03")}·${pt("2027-01-04")}로 다시 나눴어요.\n${pt("2027-01-03")} 목표: ${fp(assignments,"2027-01-03",e)}\n${pt("2027-01-04")} 목표: ${fp(assignments,"2027-01-04",e)}\n기록은 그대로예요.`},
+      ...(a.notices??[])].slice(0,50);
+  let nowIso=new Date().toISOString();
+  let baseStamp=typeof a.updatedAt==="string"?Date.parse(a.updatedAt):NaN;
+  let updatedAt=isFinite(baseStamp)&&a.updatedAt>=nowIso
+    ?new Date(baseStamp+1).toISOString():nowIso;
+  return{...a,assignments,overrides,notices,updatedAt};
+}
 /* 이미 만들어진 계획이 기준(시험 전날까지·하루
    상한 2개·앞 날짜부터 2개씩 채움)에서 벗어나 있으면 다시 나눠야 한다.
    실제로 재배분한 결과와 다를 때만 true라서, 재배분 뒤에는 다시
@@ -4141,7 +4243,10 @@ function planShapeNeedsSpread(e,assignments,from){
      대상이지만, 사용자가 정한 날짜 배정이라 되돌리지 않는다. */
   if(from>="2026-12-31"&&from<="2027-01-03"&&hasFinal3PlanOverride(e)
       &&restoredFinalPlanMatches(assignments,from))return false;
-  let days=Br(from,end),counts={},assignedCounts={},incomplete=[],
+  /* 1월 2일 쉬는 날 배정은 앞채움 모양으로 되돌리지 않는다. */
+  if(from>="2027-01-01"&&from<=REST_DAY_20270102&&hasRestDay20270102(e)
+      &&!(assignments?.[REST_DAY_20270102]?.length))return false;
+  let days=planAvailableDates(from,end,e),counts={},assignedCounts={},incomplete=[],
     last=null,maxCount=0;
   for(let[d,ids]of Object.entries(assignments??{})){
     if(d<from)continue;
@@ -4176,7 +4281,7 @@ function planShapeNeedsSpread(e,assignments,from){
       laterMax=Math.max(laterMax,assignedCounts[days[j]]??0);
     if(laterMax>=2||(here===0&&laterMax>=1))violation=true;
   }
-  let todayCount=counts[from]??0;
+  let todayCount=counts[days[0]??from]??0;
   if(todayCount===0&&incomplete.length)violation=true;
   if(!violation)return false;
   let past={};
@@ -4188,7 +4293,7 @@ function planShapeNeedsSpread(e,assignments,from){
 }
 function cp(e,t,a,n,i=Dn(),o=!1){if(t<i&&i>=P)t=i;let s=e.plan,l={};for(let[b,w]of Object.entries(s?.assignments??{}))if(b<t)l[b]=w;let c=t>Tt?{...s?.assignments??{}}:Rp(e,t,l);p=i,d=t===p?"오늘":t===N(p,1)?"내일":"다음 목표",y=mp(p,Ut),m=t>Tt?"내일은 시험일이에요. 새 목표는 잡지 않았으니 핵심만 가볍게 보세요.":`${d}(${pt(t)}) 목표: ${fp(c,t,e)}`,f=`${n}
 ${m}
-전체 진행률 ${dt(Gr(e))}% · 시험까지 ${y>0?`D-${y}`:y===0?"오늘 시험일":"시험일이 지났어요"}. ${(()=>{let mx=0;for(let[d,ids]of Object.entries(c))if(d>=t&&d<=planEndDate())mx=Math.max(mx,ids.filter((id)=>Zo.has(id)).length);return mx>2?"기간이 짧아 하루 2개를 넘는 날이 있지만, 시험 전날까지 마치도록 나눴어요.":"시험 전날까지 하루 2개씩 앞 날짜부터 채워요. 복습문제풀기는 이 개수에 넣지 않아요."})()}${phaseText(c,e,i)}`;return{assignments:c,notices:[gp(a,f),...s?.notices??[]].slice(0,50),manualDone:s?.manualDone??[],manualDoneAt:s?.manualDoneAt??{},lastChecked:p,lastSettled:s?.lastSettled,updatedAt:new Date().toISOString(),createdAt:s?.createdAt??new Date().toISOString(),...(s?.compAfterTopics?{compAfterTopics:s.compAfterTopics}:{}),...(s?.supersededNoticeIds?.length?{supersededNoticeIds:s.supersededNoticeIds}:{}),...(s?.settlements?.length?{settlements:s.settlements}:{}),...(s?.correctedAt?{correctedAt:s.correctedAt}:{}),...(s?.overrides?{overrides:s.overrides}:{})}}function Ui(e){let t=e.map((a)=>a.label);return t.length>6?`${t.slice(0,6).join(" · ")} 외 ${t.length-6}개`:t.join(" · ")}function iy(e,t){let a=e.plan;if(!a)return null;let n=Dn(t);if(n<P||n>Ut)return null;let restoredFinal=restoreFinalPlan20261231(e,a,n);if(restoredFinal)return restoredFinal;let pulled=pullTopic30ToToday20261228(e,n);if(pulled)a=pulled;let swappedFinal=swapFinal2BeforeFinal3(e,a,n);if(swappedFinal)a=swappedFinal;let o=t.getHours()*60+t.getMinutes()>=my?n:N(n,-1);if(o>Tt)o=Tt;let s=a.lastSettled??N(a.lastChecked<n?a.lastChecked:n,-1),l=N(s,1)<P?P:N(s,1);
+전체 진행률 ${dt(Gr(e))}% · 시험까지 ${y>0?`D-${y}`:y===0?"오늘 시험일":"시험일이 지났어요"}. ${(()=>{let mx=0;for(let[d,ids]of Object.entries(c))if(d>=t&&d<=planEndDate())mx=Math.max(mx,ids.filter((id)=>Zo.has(id)).length);return mx>2?"기간이 짧아 하루 2개를 넘는 날이 있지만, 시험 전날까지 마치도록 나눴어요.":"시험 전날까지 하루 2개씩 앞 날짜부터 채워요. 복습문제풀기는 이 개수에 넣지 않아요."})()}${phaseText(c,e,i)}`;return{assignments:c,notices:[gp(a,f),...s?.notices??[]].slice(0,50),manualDone:s?.manualDone??[],manualDoneAt:s?.manualDoneAt??{},lastChecked:p,lastSettled:s?.lastSettled,updatedAt:new Date().toISOString(),createdAt:s?.createdAt??new Date().toISOString(),...(s?.compAfterTopics?{compAfterTopics:s.compAfterTopics}:{}),...(s?.supersededNoticeIds?.length?{supersededNoticeIds:s.supersededNoticeIds}:{}),...(s?.settlements?.length?{settlements:s.settlements}:{}),...(s?.correctedAt?{correctedAt:s.correctedAt}:{}),...(s?.overrides?{overrides:s.overrides}:{})}}function Ui(e){let t=e.map((a)=>a.label);return t.length>6?`${t.slice(0,6).join(" · ")} 외 ${t.length-6}개`:t.join(" · ")}function iy(e,t){let a=e.plan;if(!a)return null;let n=Dn(t);if(n<P||n>Ut)return null;let restDay=applyRestDay20270102(e,a,n);if(restDay)return restDay;let restoredFinal=restoreFinalPlan20261231(e,a,n);if(restoredFinal)return restoredFinal;let pulled=pullTopic30ToToday20261228(e,n);if(pulled)a=pulled;let swappedFinal=swapFinal2BeforeFinal3(e,a,n);if(swappedFinal)a=swappedFinal;let o=t.getHours()*60+t.getMinutes()>=my?n:N(n,-1);if(o>Tt)o=Tt;let s=a.lastSettled??N(a.lastChecked<n?a.lastChecked:n,-1),l=N(s,1)<P?P:N(s,1);
 /* 지나간 날은 다시 짜지 않는다. 잘못된 정산·재배분으로 아직 안 한 목표가
    지나간 날에 들어가 오늘 이후 계획과 겹쳐 있으면, 지나간 날 쪽 복사본만
    빼서 그날 계획을 원래대로 돌리고 목표는 오늘 이후에만 남긴다.
@@ -4224,6 +4329,7 @@ if(n<=Tt){
          계획에 들어가 있으면 다시 나눠 바로잡는다. */
       if(id==="final"&&hasFinal3PlanOverride(e))misplaced=true;
       if(id==="final3"&&!hasFinal3PlanOverride(e))misplaced=true;
+      if(d===REST_DAY_20270102&&hasRestDay20270102(e)&&Zo.has(id)&&!Nt(Zo.get(id),e))misplaced=true;
       let g=Zo.get(id);
       if(g&&isComp(g)&&!Nt(g,e)&&(!compStart||d<compStart))compStart=d;
     }
@@ -4391,7 +4497,7 @@ T.useEffect(()=>{
     });
   });
   return ()=>{window.cancelAnimationFrame(raf);window.cancelAnimationFrame(raf2);};
-},[showSched]);let t=Dn(),a=e.saved.plan,n=t<P?P:t,i=mp(t,Ut),o=(a?.assignments[n]??[]).map((d)=>Zo.get(d)).filter((d)=>!!d&&(!Nt(d,e.saved)||!(Ct(d,e.saved)&&Ct(d,e.saved)<n))),rv=dailyReviewTask(e.saved),ex=extraReviewTask(e.saved),bk=bankReviewTask(e.saved),oa=t<Ut&&n===t?[...(rv.questionIds.length?[rv]:[]),...(ex.questionIds.length?[ex]:[]),...o]:o,s=oa.filter((d)=>Nt(d,e.saved)).length,l=hp(oa,e.saved),c=Gr(e.saved),p=nextAssignedGoalAfter(e.saved,n,a?.assignments[n]??[]),earlyFinal=hasFinal3PlanOverride(e.saved)&&n===t&&Ct(Zo.get("final"),e.saved)===t&&!o.some((d)=>d.id==="final")?Zo.get("final"):null;return r.jsxs("section",{className:"card overflow-hidden","aria-label":"오늘의 학습 목표",children:[r.jsxs("div",{className:"bg-gradient-to-r from-[var(--accent)] to-[var(--accent2)] px-4 py-3.5 text-white",children:[r.jsxs("div",{className:"usd-goal-head",children:[r.jsxs("div",{className:"usd-goal-title",children:[r.jsxs("h2",{className:"text-xl font-black",children:["\uD83D\uDCC5 ",t===Ut?"오늘 시험일!":e.title??(t<P?"학습 계획":"오늘 목표")]}),r.jsxs("p",{className:"mt-0.5 text-sm font-semibold text-white/90",children:[pt(n)," · ",pt(Ut)," 시험 ",i>0?`D-${i}`:i===0?"당일":"종료",Qr.has(n)?" · 공휴일":""]})]}),r.jsxs("div",{className:"usd-goal-pcts",children:[r.jsxs("div",{className:"usd-goal-pct",children:[r.jsxs("div",{className:"usd-goal-pct-num",children:[dt(l),"%"]}),r.jsx("div",{className:"usd-goal-pct-label",children:"오늘 목표"})]})]})]}),r.jsxs("div",{className:"usd-goal-bars",children:[r.jsxs("div",{className:"usd-goal-bar-row",children:[r.jsx("span",{className:"usd-goal-bar-label",children:"오늘"}),r.jsx("div",{className:"usd-goal-track",role:"progressbar","aria-valuenow":Math.round(l),"aria-label":`오늘 목표 달성률 ${dt(l)}%`,children:r.jsx("div",{className:"usd-goal-fill",style:{width:l>0?`max(${l}%,12px)`:"0%"}})})]}),r.jsxs("div",{className:"usd-goal-bar-row",children:[r.jsx("span",{className:"usd-goal-bar-label",children:"전체"}),r.jsx("div",{className:"usd-goal-track",role:"progressbar","aria-valuenow":Math.round(c),"aria-label":`전체 학습 계획 진행률 ${dt(c)}%`,children:r.jsx("div",{className:"usd-goal-fill usd-goal-fill-total",style:{width:c>0?`max(${c}%,12px)`:"0%"}})})]})]}),r.jsxs("p",{className:"mt-2 text-[13px] font-semibold text-white/90",children:["주제 ",e.saved.completed.length,"/30 완료 · 오늘 목표 ",s,"/",oa.length," 완료",t===Tt?" · 시험 전날":""]})]}),r.jsxs("div",{className:"space-y-2 p-4",children:[t<Ut&&r.jsx(dp,{task:rv,saved:e.saved,cb:e.cb}),t<Ut&&ex.questionIds.length?r.jsx(dp,{task:ex,saved:e.saved,cb:e.cb}):null,t<Ut&&bk.questionIds.length?r.jsx(dp,{task:bk,saved:e.saved,cb:e.cb}):null,t===Ut?r.jsx("p",{className:"font-bold leading-7",children:"\uD83C\uDF93 시험일이에요. 새 문제는 풀지 말고, 핵심 카드와 자주 틀리는 함정만 가볍게 훑어보세요."}):o.length?o.map((d)=>r.jsx(dp,{task:d,saved:e.saved,cb:e.cb,allowReset:!0},d.id)):oa.length?null:r.jsx("p",{className:"font-bold leading-7",children:"오늘은 정해진 목표가 없어요. 오답노트나 핵심 카드를 가볍게 복습하세요."}),earlyFinal&&r.jsxs("div",{children:[r.jsx("p",{className:"mb-2 text-sm font-bold text-[var(--good)]",children:"✅ 앞당겨 완료했어요. 오늘 목표 %에는 넣지 않았어요."}),r.jsx(dp,{task:earlyFinal,saved:e.saved,cb:e.cb,allowReset:!0},earlyFinal.id)]}),oa.length>0&&s===oa.length&&t<Ut&&r.jsxs("div",{children:[r.jsx("p",{className:"mb-2 text-sm font-bold text-[var(--good)]",children:p?"\uD83C\uDF89 오늘 목표 완료! 여유가 있으면 다음 목표를 앞당겨 해도 좋아요.":"\uD83C\uDF89 오늘 목표 완료!"}),p&&r.jsx(dp,{task:p,saved:e.saved,cb:e.cb,compact:!0,allowReset:!0})]}),(e.onShowSchedule||!e.hideRefresh)&&r.jsxs("div",{className:e.onShowSchedule&&!e.hideRefresh?"grid grid-cols-2 gap-2 pt-1":"grid gap-2 pt-1",children:[e.onShowSchedule&&r.jsx("button",{type:"button",className:"btn-primary !px-3 !py-3.5 text-[15px] font-black leading-snug shadow-lg","aria-label":"날짜별 전체 계획 보기","aria-expanded":showSched,onClick:()=>setShowSched(!showSched),children:"\uD83D\uDCC5 날짜별 전체 계획 "+(showSched?"접기 ▴":"보기 ▾")}),!e.hideRefresh&&r.jsx("button",{type:"button",className:"btn-primary !px-3 !py-3.5 text-[15px] font-black leading-snug shadow-lg","aria-label":"남은 목표 다시 나누기",onClick:e.onRefresh,children:"\uD83D\uDD04 남은 목표 다시 나누기"})]}),showSched&&r.jsx("div",{role:"dialog","aria-modal":!0,"aria-label":"날짜별 전체 계획",style:{position:"fixed",inset:0,zIndex:60,overflowY:"auto",overscrollBehavior:"contain",background:"var(--bg)",color:"var(--text)"},children:r.jsxs("div",{className:"mx-auto max-w-3xl space-y-2.5 px-4 pt-safe",style:{paddingBottom:"calc(40px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))"},children:[r.jsxs("div",{className:"flex items-center justify-between gap-2 pt-4","data-plan-header":!0,style:{position:"sticky",top:0,zIndex:2,background:"var(--bg)",paddingBottom:10},children:[r.jsx("h3",{className:"min-w-0 flex-1 text-xl font-black",children:"\uD83D\uDCC5 날짜별 전체 계획"}),r.jsx("button",{type:"button",className:"btn-ghost shrink-0 !px-3 !py-1.5 text-[13px] font-extrabold","aria-label":"학습 날짜 변경",onClick:()=>{window.__usdOpenDateChange&&window.__usdOpenDateChange()},children:"날짜 변경"}),r.jsx("button",{type:"button",className:"btn-ghost shrink-0 !px-3 !py-1.5 text-[13px] font-extrabold","aria-label":"날짜별 전체 계획 닫기",onClick:()=>setShowSched(!1),children:"✕ 닫기"})]}),r.jsx(US,{saved:e.saved,cb:e.cb})]})})]})]})}function US(e){let t=Dn(),a=e.saved.plan,lastNew=newMaterialEnd(a?.assignments,null);
+},[showSched]);let t=Dn(),a=e.saved.plan,n=t<P?P:t,i=mp(t,Ut),o=(a?.assignments[n]??[]).map((d)=>Zo.get(d)).filter((d)=>!!d&&(!Nt(d,e.saved)||!(Ct(d,e.saved)&&Ct(d,e.saved)<n))),rv=dailyReviewTask(e.saved),ex=extraReviewTask(e.saved),bk=bankReviewTask(e.saved),oa=t<Ut&&n===t?[...(rv.questionIds.length?[rv]:[]),...(ex.questionIds.length?[ex]:[]),...o]:o,s=oa.filter((d)=>Nt(d,e.saved)).length,l=hp(oa,e.saved),c=Gr(e.saved),p=nextAssignedGoalAfter(e.saved,n,a?.assignments[n]??[]),earlyFinal=hasFinal3PlanOverride(e.saved)&&n===t&&Ct(Zo.get("final"),e.saved)===t&&!o.some((d)=>d.id==="final")?Zo.get("final"):null;return r.jsxs("section",{className:"card overflow-hidden","aria-label":"오늘의 학습 목표",children:[r.jsxs("div",{className:"bg-gradient-to-r from-[var(--accent)] to-[var(--accent2)] px-4 py-3.5 text-white",children:[r.jsxs("div",{className:"usd-goal-head",children:[r.jsxs("div",{className:"usd-goal-title",children:[r.jsxs("h2",{className:"text-xl font-black",children:["\uD83D\uDCC5 ",t===Ut?"오늘 시험일!":e.title??(t<P?"학습 계획":"오늘 목표")]}),r.jsxs("p",{className:"mt-0.5 text-sm font-semibold text-white/90",children:[pt(n)," · ",pt(Ut)," 시험 ",i>0?`D-${i}`:i===0?"당일":"종료",Qr.has(n)?" · 공휴일":""]})]}),r.jsxs("div",{className:"usd-goal-pcts",children:[r.jsxs("div",{className:"usd-goal-pct",children:[r.jsxs("div",{className:"usd-goal-pct-num",children:[dt(l),"%"]}),r.jsx("div",{className:"usd-goal-pct-label",children:"오늘 목표"})]})]})]}),r.jsxs("div",{className:"usd-goal-bars",children:[r.jsxs("div",{className:"usd-goal-bar-row",children:[r.jsx("span",{className:"usd-goal-bar-label",children:"오늘"}),r.jsx("div",{className:"usd-goal-track",role:"progressbar","aria-valuenow":Math.round(l),"aria-label":`오늘 목표 달성률 ${dt(l)}%`,children:r.jsx("div",{className:"usd-goal-fill",style:{width:l>0?`max(${l}%,12px)`:"0%"}})})]}),r.jsxs("div",{className:"usd-goal-bar-row",children:[r.jsx("span",{className:"usd-goal-bar-label",children:"전체"}),r.jsx("div",{className:"usd-goal-track",role:"progressbar","aria-valuenow":Math.round(c),"aria-label":`전체 학습 계획 진행률 ${dt(c)}%`,children:r.jsx("div",{className:"usd-goal-fill usd-goal-fill-total",style:{width:c>0?`max(${c}%,12px)`:"0%"}})})]})]}),r.jsxs("p",{className:"mt-2 text-[13px] font-semibold text-white/90",children:["주제 ",e.saved.completed.length,"/30 완료 · 오늘 목표 ",s,"/",oa.length," 완료",t===Tt?" · 시험 전날":""]})]}),r.jsxs("div",{className:"space-y-2 p-4",children:[t<Ut&&!usdIsRestDay20270102(t,e.saved)&&r.jsx(dp,{task:rv,saved:e.saved,cb:e.cb}),t<Ut&&ex.questionIds.length?r.jsx(dp,{task:ex,saved:e.saved,cb:e.cb}):null,t<Ut&&bk.questionIds.length?r.jsx(dp,{task:bk,saved:e.saved,cb:e.cb}):null,t===Ut?r.jsx("p",{className:"font-bold leading-7",children:"\uD83C\uDF93 시험일이에요. 새 문제는 풀지 말고, 핵심 카드와 자주 틀리는 함정만 가볍게 훑어보세요."}):o.length?o.map((d)=>r.jsx(dp,{task:d,saved:e.saved,cb:e.cb,allowReset:!0},d.id)):oa.length?null:r.jsx("p",{className:"font-bold leading-7",children:usdIsRestDay20270102(t,e.saved)?"오늘은 쉬는 날이에요. 목표와 복습문제를 뺐어요.":"오늘은 정해진 목표가 없어요. 오답노트나 핵심 카드를 가볍게 복습하세요."}),earlyFinal&&r.jsxs("div",{children:[r.jsx("p",{className:"mb-2 text-sm font-bold text-[var(--good)]",children:"✅ 앞당겨 완료했어요. 오늘 목표 %에는 넣지 않았어요."}),r.jsx(dp,{task:earlyFinal,saved:e.saved,cb:e.cb,allowReset:!0},earlyFinal.id)]}),oa.length>0&&s===oa.length&&t<Ut&&r.jsxs("div",{children:[r.jsx("p",{className:"mb-2 text-sm font-bold text-[var(--good)]",children:p?"\uD83C\uDF89 오늘 목표 완료! 여유가 있으면 다음 목표를 앞당겨 해도 좋아요.":"\uD83C\uDF89 오늘 목표 완료!"}),p&&r.jsx(dp,{task:p,saved:e.saved,cb:e.cb,compact:!0,allowReset:!0})]}),(e.onShowSchedule||!e.hideRefresh)&&r.jsxs("div",{className:e.onShowSchedule&&!e.hideRefresh?"grid grid-cols-2 gap-2 pt-1":"grid gap-2 pt-1",children:[e.onShowSchedule&&r.jsx("button",{type:"button",className:"btn-primary !px-3 !py-3.5 text-[15px] font-black leading-snug shadow-lg","aria-label":"날짜별 전체 계획 보기","aria-expanded":showSched,onClick:()=>setShowSched(!showSched),children:"\uD83D\uDCC5 날짜별 전체 계획 "+(showSched?"접기 ▴":"보기 ▾")}),!e.hideRefresh&&r.jsx("button",{type:"button",className:"btn-primary !px-3 !py-3.5 text-[15px] font-black leading-snug shadow-lg","aria-label":"남은 목표 다시 나누기",onClick:e.onRefresh,children:"\uD83D\uDD04 남은 목표 다시 나누기"})]}),showSched&&r.jsx("div",{role:"dialog","aria-modal":!0,"aria-label":"날짜별 전체 계획",style:{position:"fixed",inset:0,zIndex:60,overflowY:"auto",overscrollBehavior:"contain",background:"var(--bg)",color:"var(--text)"},children:r.jsxs("div",{className:"mx-auto max-w-3xl space-y-2.5 px-4 pt-safe",style:{paddingBottom:"calc(40px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))"},children:[r.jsxs("div",{className:"flex items-center justify-between gap-2 pt-4","data-plan-header":!0,style:{position:"sticky",top:0,zIndex:2,background:"var(--bg)",paddingBottom:10},children:[r.jsx("h3",{className:"min-w-0 flex-1 text-xl font-black",children:"\uD83D\uDCC5 날짜별 전체 계획"}),r.jsx("button",{type:"button",className:"btn-ghost shrink-0 !px-3 !py-1.5 text-[13px] font-extrabold","aria-label":"학습 날짜 변경",onClick:()=>{window.__usdOpenDateChange&&window.__usdOpenDateChange()},children:"날짜 변경"}),r.jsx("button",{type:"button",className:"btn-ghost shrink-0 !px-3 !py-1.5 text-[13px] font-extrabold","aria-label":"날짜별 전체 계획 닫기",onClick:()=>setShowSched(!1),children:"✕ 닫기"})]}),r.jsx(US,{saved:e.saved,cb:e.cb})]})})]})]})}function US(e){let t=Dn(),a=e.saved.plan,lastNew=newMaterialEnd(a?.assignments,null);
 /* 보충·단원별이 날짜별 계획 어디에 들어갔는지 맨 위에서 바로 확인할 수 있게
    배정 날짜를 요약한다. 옛 단원별 전반/후반 id가 잠깐 남아 있어도 합쳐 보인다. */
 let planDateOf=(id)=>{let dates=Object.entries(a?.assignments??{}).filter(([,ids])=>ids.some((x)=>x===id||x.startsWith(id+"-"))).map(([date])=>date).sort();return dates[0]??null};
@@ -4399,7 +4505,7 @@ let suppSummary=[["supp-S1","S1"],["supp-S2","S2"],["supp-S3","S3"],["supp-unit"
 let unitSummary=[1,2,3,4].flatMap((domain)=>{let date=planDateOf("unit-"+domain);return date?["D"+domain+" "+pt(date)]:[]}).join(" · ");
 return r.jsxs("div",{className:"space-y-2.5",children:[r.jsxs("article",{className:"rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-3.5","aria-label":"보충학습과 단원별 날짜 요약",children:[r.jsx("p",{className:"text-sm font-extrabold leading-6",children:"📎 보충학습 포함"+(suppSummary?": "+suppSummary:"")}),r.jsx("p",{className:"mt-1 text-sm font-semibold leading-6 text-[var(--dim)]",children:"✏️ 단원별 30문항 · 30분 실전 모드 한 번에"+(unitSummary?": "+unitSummary:"")+". 단원별 날에는 주제 하나를 함께 넣어요."})]}),/* 배정일보다 앞당겨 완료한 목표는 과거 배정을 다시 쓰지 않고, 완료한 날짜의
    계획 행에만 완료 항목으로 덧붙여 보여준다. 오늘 목표·정산·진행률(i 기준)은 그대로다. */
-Br(P,Tt).map((n)=>{let rv=dailyReviewTaskFor(n,e.saved),ex=extraReviewTaskFor(n,e.saved),i=[...(rv.questionIds.length?[rv]:[]),...(ex.questionIds.length?[ex]:[]),...(a?.assignments[n]??[]).map((d)=>Zo.get(d)).filter((d)=>!!d)],earlyDone=[...planTasksFor(e.saved),...(hasFinal3PlanOverride(e.saved)?[Zo.get("final")]:[])].filter((g)=>!i.some((d)=>d.id===g.id)&&Ct(g,e.saved)===n&&((planDateOf(g.id)??(g.id==="final"?(e.saved.plan.overrides.final3InPlan.date??""):""))>n)),s=n===t,bk=s?bankReviewTaskFor(n,e.saved):null,rows=(bk&&bk.questionIds.length?[i[0],bk,...i.slice(1)].filter((d)=>!!d):i).concat(earlyDone),o=i.filter((d)=>Nt(d,e.saved)).length,l=hp(i,e.saved),c=!i.length?(earlyDone.length?"✅ 앞당겨 완료":"목표 없음"):o===i.length?"✅ 완료 100%":s?`오늘 · ${o}/${i.length} · ${dt(l)}%`:n<t?`↪️ 이월됨 · ${dt(l)}%`:l>0?`예정 · ${dt(l)}%`:"예정",p=n===Tt?"시험 전날":mp(P,Ut)>=7&&lastNew&&n===lastNew?"새 진도 마무리":mp(P,Ut)>=7&&lastNew&&n>lastNew?"복습 중심":Qr.has(n)?"공휴일":"",kc=[...(i.some((d)=>d.kind==="supp"||d.id==="supp-unit")?["보충학습"]:[]),...(i.some(isUnit)?["단원별 30문항"]:[])];return r.jsxs("article",{"data-plan-date":n,className:`rounded-2xl border p-3 ${s?"border-2 border-[var(--accent)] bg-[var(--surface2)]/50":"border-[var(--border)]"}`,children:[r.jsxs("div",{className:"mb-2 flex flex-wrap items-center gap-2",children:[r.jsx("h3",{className:"font-black",children:pt(n)}),p&&r.jsx("span",{className:"chip",children:p}),kc.map((label)=>r.jsx("span",{className:"chip",children:label},label)),r.jsx("span",{className:`ml-auto text-[13px] font-extrabold ${o===i.length&&i.length?"text-[var(--good)]":s?"text-[var(--accent)]":"text-[var(--dim)]"}`,children:c})]}),rows.length?r.jsx("div",{className:"space-y-2",children:rows.map((d)=>r.jsx(dp,{task:d,saved:e.saved,cb:e.cb,compact:!0},`${n}-${d.id}`))}):r.jsx("p",{className:"text-sm text-[var(--dim)]",children:"정해진 목표가 없어요. 가볍게 복습하는 날이에요."})]},n)}),r.jsxs("article",{className:"rounded-2xl border-2 border-[var(--amber)] bg-[var(--amber-bg)]/50 p-3.5",children:[r.jsxs("h3",{className:"font-black",children:["\uD83C\uDF93 ",pt(Ut)," · 시험일"]}),r.jsx("p",{className:"mt-1 text-sm leading-6 text-[var(--dim)]",children:"OpenUSD Associate 시험일이에요. 전날까지 계획된 목표와 복습문제를 마무리하세요."})]})]})}function KS(e){let t=e.saved.plan?.notices??[];return r.jsxs("section",{className:"space-y-2.5","aria-label":"알림 목록",children:[r.jsxs("h1",{className:"px-1 text-2xl font-black",children:["\uD83D\uDD14 알림",t.length?" "+t.length+"개":""]}),t.length?t.map((a)=>r.jsxs("article",{className:"card p-4",children:[r.jsxs("div",{className:"flex flex-wrap items-center gap-2",children:[r.jsx("h2",{className:"font-black",children:a.title}),r.jsx("span",{className:"ml-auto text-xs font-bold text-[var(--dim)]",children:new Date(a.at).toLocaleString("ko-KR",{month:"numeric",day:"numeric",hour:"numeric",minute:"2-digit"})})]}),a.body.split(`
+Br(P,Tt).map((n)=>{let rv=dailyReviewTaskFor(n,e.saved),ex=extraReviewTaskFor(n,e.saved),i=[...(rv.questionIds.length?[rv]:[]),...(ex.questionIds.length?[ex]:[]),...(a?.assignments[n]??[]).map((d)=>Zo.get(d)).filter((d)=>!!d)],earlyDone=[...planTasksFor(e.saved),...(hasFinal3PlanOverride(e.saved)?[Zo.get("final")]:[])].filter((g)=>!i.some((d)=>d.id===g.id)&&Ct(g,e.saved)===n&&((planDateOf(g.id)??(g.id==="final"?(e.saved.plan.overrides.final3InPlan.date??""):""))>n)),s=n===t,bk=s?bankReviewTaskFor(n,e.saved):null,rows=(bk&&bk.questionIds.length?[i[0],bk,...i.slice(1)].filter((d)=>!!d):i).concat(earlyDone),o=i.filter((d)=>Nt(d,e.saved)).length,l=hp(i,e.saved),c=!i.length?(earlyDone.length?"✅ 앞당겨 완료":"목표 없음"):o===i.length?"✅ 완료 100%":s?`오늘 · ${o}/${i.length} · ${dt(l)}%`:n<t?`↪️ 이월됨 · ${dt(l)}%`:l>0?`예정 · ${dt(l)}%`:"예정",p=n===Tt?"시험 전날":mp(P,Ut)>=7&&lastNew&&n===lastNew?"새 진도 마무리":mp(P,Ut)>=7&&lastNew&&n>lastNew?"복습 중심":Qr.has(n)?"공휴일":"",kc=[...(i.some((d)=>d.kind==="supp"||d.id==="supp-unit")?["보충학습"]:[]),...(i.some(isUnit)?["단원별 30문항"]:[])];return r.jsxs("article",{"data-plan-date":n,className:`rounded-2xl border p-3 ${s?"border-2 border-[var(--accent)] bg-[var(--surface2)]/50":"border-[var(--border)]"}`,children:[r.jsxs("div",{className:"mb-2 flex flex-wrap items-center gap-2",children:[r.jsx("h3",{className:"font-black",children:pt(n)}),p&&r.jsx("span",{className:"chip",children:p}),kc.map((label)=>r.jsx("span",{className:"chip",children:label},label)),r.jsx("span",{className:`ml-auto text-[13px] font-extrabold ${o===i.length&&i.length?"text-[var(--good)]":s?"text-[var(--accent)]":"text-[var(--dim)]"}`,children:c})]}),rows.length?r.jsx("div",{className:"space-y-2",children:rows.map((d)=>r.jsx(dp,{task:d,saved:e.saved,cb:e.cb,compact:!0},`${n}-${d.id}`))}):r.jsx("p",{className:"text-sm text-[var(--dim)]",children:usdIsRestDay20270102(n,e.saved)?"쉬는 날이에요. 목표와 복습문제를 뺐어요.":"정해진 목표가 없어요. 가볍게 복습하는 날이에요."})]},n)}),r.jsxs("article",{className:"rounded-2xl border-2 border-[var(--amber)] bg-[var(--amber-bg)]/50 p-3.5",children:[r.jsxs("h3",{className:"font-black",children:["\uD83C\uDF93 ",pt(Ut)," · 시험일"]}),r.jsx("p",{className:"mt-1 text-sm leading-6 text-[var(--dim)]",children:"OpenUSD Associate 시험일이에요. 전날까지 계획된 목표와 복습문제를 마무리하세요."})]})]})}function KS(e){let t=e.saved.plan?.notices??[];return r.jsxs("section",{className:"space-y-2.5","aria-label":"알림 목록",children:[r.jsxs("h1",{className:"px-1 text-2xl font-black",children:["\uD83D\uDD14 알림",t.length?" "+t.length+"개":""]}),t.length?t.map((a)=>r.jsxs("article",{className:"card p-4",children:[r.jsxs("div",{className:"flex flex-wrap items-center gap-2",children:[r.jsx("h2",{className:"font-black",children:a.title}),r.jsx("span",{className:"ml-auto text-xs font-bold text-[var(--dim)]",children:new Date(a.at).toLocaleString("ko-KR",{month:"numeric",day:"numeric",hour:"numeric",minute:"2-digit"})})]}),a.body.split(`
 `).map((n)=>r.jsx("p",{className:"mt-1.5 text-sm leading-6 text-[var(--dim)]",children:n},n))]},a.id)):r.jsx("p",{className:"card p-6 text-center font-bold",children:"아직 알림이 없어요."})]})}function TS(e){
   /* 처음 열 때·학습하기에 돌아올 때 지금 진행 중인 부분을 펼쳐 둔다.
      오늘 목표 중 아직 안 끝난 목표가 속한 단계를 연다(주제·단원별=1단계+그 도메인,
